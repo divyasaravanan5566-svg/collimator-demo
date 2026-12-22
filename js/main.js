@@ -47,7 +47,21 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  const btnMute = document.getElementById('btn-mute');
+  const volumeSlider = document.getElementById('volume-slider');
+
+  btnMute.addEventListener('click', () => {
+    const nextMuted = !game.sound.isMuted;
+    game.sound.setMuted(nextMuted);
+    btnMute.textContent = nextMuted ? '🔇' : '🔊';
+  });
+
+  volumeSlider.addEventListener('input', (e) => {
+    game.sound.setVolume(parseFloat(e.target.value));
+  });
+
   document.getElementById('btn-play').addEventListener('click', () => {
+    game.sound.startMusic();
     mainMenu.classList.add('hidden');
     hudStatus.textContent = 'Aligning Beams';
     hudStatus.classList.remove('status-ready');

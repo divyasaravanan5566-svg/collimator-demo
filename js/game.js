@@ -1,6 +1,7 @@
 import { Player } from './player.js';
 import { Mirror, RotatingBlock, LightReflector, Collimator, TargetAperture, TideBarrier, CrystalPayload } from './puzzleObjects.js';
 import { BeamTracer } from './beamTracer.js';
+import { SoundManager } from './audio.js';
 
 export class Game {
   constructor(canvas) {
@@ -20,6 +21,7 @@ export class Game {
     this.glowingObjects = this.createGlowingObjects();
     this.currentLevel = 1;
     this.levelCompleted = false;
+    this.sound = new SoundManager();
     this.loadLevel(1);
     this.beamTracer = new BeamTracer(8, 1200);
     this.beamSegments = [];
@@ -81,6 +83,7 @@ export class Game {
       for (const obj of this.puzzleObjects) {
         if (obj !== this.collimator && obj.containsPoint(wx, wy)) {
           obj.rotate();
+          this.sound.playRotate();
           break;
         }
       }
@@ -195,12 +198,14 @@ export class Game {
   handleCrystalInteraction() {
     if (this.crystal.isCarried) {
       this.crystal.toggleCarry();
+      this.sound.playPickup();
       return;
     }
     const dx = this.crystal.x - this.player.x;
     const dy = this.crystal.y - this.player.y;
     if (dx * dx + dy * dy < 85 * 85) {
       this.crystal.toggleCarry();
+      this.sound.playPickup();
     }
   }
 
@@ -218,6 +223,7 @@ export class Game {
     }
     if (nearest) {
       nearest.rotate();
+      this.sound.playRotate();
     }
   }
 
@@ -288,6 +294,10 @@ export class Game {
       colliders: this.getSolidColliders()
     });
 
+    if (Math.hypot(this.player.vx, this.player.vy) > 0.8) {
+      this.sound.playMove();
+    }
+
     this.updateCamera();
 
     if (this.keys.has('KeyQ')) this.collimator.adjustAngle(-0.04);
@@ -312,8 +322,12 @@ export class Game {
 
     let litCount = 0;
     for (const target of this.targets) {
+      const wasLit = target.isLit;
       const hit = this.beamTracer.isTargetHit(this.beamSegments, target);
       target.update(hit);
+      if (hit && !wasLit) {
+        this.sound.playBeamActivate();
+      }
       if (hit) litCount += 1;
     }
     const allLit = this.targets.length > 0 && litCount === this.targets.length;
@@ -334,6 +348,7 @@ export class Game {
       hudStatus.classList.remove('status-ready', 'status-active', 'status-blocked');
       if (allLit) {
         this.levelCompleted = true;
+        this.sound.playLevelComplete();
         hudStatus.textContent = 'Reef Illuminated!';
         hudStatus.classList.add('status-ready');
         window.dispatchEvent(new CustomEvent('levelComplete'));

@@ -164,27 +164,20 @@ export class Game {
   }
 
   createBarriers() {
-    return [
-      new TideBarrier(440, 360, 140, 0.85, 0),
-      new TideBarrier(830, 320, 130, 0.7, 1.8)
-    ];
+    return [];
   }
 
   createTargets() {
     return [
-      new TargetAperture(740, 480),
-      new TargetAperture(1040, 260)
+      new TargetAperture(460, 500)
     ];
   }
 
   createPuzzleObjects() {
-    this.collimator = new Collimator(160, 360, 0);
+    this.collimator = new Collimator(180, 320, 0);
     return [
       this.collimator,
-      new Mirror(340, 360, Math.PI / 4),
-      new RotatingBlock(540, 420, 0),
-      new LightReflector(740, 320, Math.PI / 6),
-      new Mirror(920, 460, -Math.PI / 4)
+      new Mirror(460, 320, 0)
     ];
   }
 
@@ -277,10 +270,12 @@ export class Game {
     }
 
     const hudStatus = document.getElementById('hud-status');
-    if (hudStatus && allLit) {
+    if (hudStatus && allLit && !this.levelCompleted) {
+      this.levelCompleted = true;
       hudStatus.textContent = 'Reef Illuminated!';
       hudStatus.classList.remove('status-active');
       hudStatus.classList.add('status-ready');
+      window.dispatchEvent(new CustomEvent('levelComplete'));
     }
 
     for (const b of this.bubbles) {

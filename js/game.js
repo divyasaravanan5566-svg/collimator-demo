@@ -29,8 +29,10 @@ export class Game {
   }
 
   bindInput() {
+    this.isAimingCollimator = false;
+
     window.addEventListener('keydown', (e) => {
-      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyW', 'KeyA', 'KeyS', 'KeyD'].includes(e.code)) {
+      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyQ', 'KeyR'].includes(e.code)) {
         e.preventDefault();
         this.keys.add(e.code);
       }
@@ -40,13 +42,35 @@ export class Game {
       }
     });
 
+    this.canvas.addEventListener('mousedown', (e) => {
+      const rect = this.canvas.getBoundingClientRect();
+      const wx = (e.clientX - rect.left) + this.camera.x;
+      const wy = (e.clientY - rect.top) + this.camera.y;
+
+      if (this.collimator.containsPoint(wx, wy)) {
+        this.isAimingCollimator = true;
+      }
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!this.isAimingCollimator) return;
+      const rect = this.canvas.getBoundingClientRect();
+      const wx = (e.clientX - rect.left) + this.camera.x;
+      const wy = (e.clientY - rect.top) + this.camera.y;
+      this.collimator.aimAt(wx, wy);
+    });
+
+    window.addEventListener('mouseup', () => {
+      this.isAimingCollimator = false;
+    });
+
     this.canvas.addEventListener('click', (e) => {
       const rect = this.canvas.getBoundingClientRect();
       const wx = (e.clientX - rect.left) + this.camera.x;
       const wy = (e.clientY - rect.top) + this.camera.y;
 
       for (const obj of this.puzzleObjects) {
-        if (obj.containsPoint(wx, wy)) {
+        if (obj !== this.collimator && obj.containsPoint(wx, wy)) {
           obj.rotate();
           break;
         }
@@ -184,6 +208,9 @@ export class Game {
     });
 
     this.updateCamera();
+
+    if (this.keys.has('KeyQ')) this.collimator.adjustAngle(-0.04);
+    if (this.keys.has('KeyR')) this.collimator.adjustAngle(0.04);
 
     for (const obj of this.puzzleObjects) {
       const dx = obj.x - this.player.x;

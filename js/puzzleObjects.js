@@ -167,15 +167,31 @@ export class LightReflector extends PuzzleObject {
 export class Collimator extends PuzzleObject {
   constructor(x, y, angle = 0) {
     super(x, y, angle);
-    this.radius = 32;
-    this.beamLength = 900;
+    this.radius = 34;
+    this.beamLength = 950;
+  }
+
+  aimAt(wx, wy) {
+    this.targetAngle = Math.atan2(wy - this.y, wx - this.x);
+  }
+
+  adjustAngle(delta) {
+    this.targetAngle += delta;
+  }
+
+  update() {
+    // Shortest-angle smooth interpolation
+    let diff = this.targetAngle - this.angle;
+    while (diff > Math.PI) diff -= Math.PI * 2;
+    while (diff < -Math.PI) diff += Math.PI * 2;
+    this.angle += diff * 0.2;
   }
 
   drawBeam(ctx, time) {
     const dirX = Math.cos(this.angle);
     const dirY = Math.sin(this.angle);
-    const startX = this.x + dirX * 26;
-    const startY = this.y + dirY * 26;
+    const startX = this.x + dirX * 28;
+    const startY = this.y + dirY * 28;
     const endX = startX + dirX * this.beamLength;
     const endY = startY + dirY * this.beamLength;
 
@@ -184,48 +200,69 @@ export class Collimator extends PuzzleObject {
     ctx.save();
     ctx.lineCap = 'round';
 
-    // Outer bioluminescent glow
-    const grad = ctx.createLinearGradient(startX, startY, endX, endY);
-    grad.addColorStop(0, `rgba(114, 239, 221, ${0.55 * pulse})`);
-    grad.addColorStop(0.7, `rgba(72, 191, 227, ${0.25 * pulse})`);
-    grad.addColorStop(1, 'rgba(72, 191, 227, 0)');
-
-    ctx.strokeStyle = grad;
-    ctx.lineWidth = 14;
+    // Wide outer bioluminescent aura
+    const auraGrad = ctx.createLinearGradient(startX, startY, endX, endY);
+    auraGrad.addColorStop(0, `rgba(72, 191, 227, ${0.28 * pulse})`);
+    auraGrad.addColorStop(0.65, `rgba(72, 191, 227, ${0.1 * pulse})`);
+    auraGrad.addColorStop(1, 'rgba(72, 191, 227, 0)');
+    ctx.strokeStyle = auraGrad;
+    ctx.lineWidth = 24;
     ctx.beginPath();
     ctx.moveTo(startX, startY);
     ctx.lineTo(endX, endY);
     ctx.stroke();
 
-    // Focused inner beam core
+    // Mid focused cyan beam
+    const midGrad = ctx.createLinearGradient(startX, startY, endX, endY);
+    midGrad.addColorStop(0, `rgba(114, 239, 221, ${0.65 * pulse})`);
+    midGrad.addColorStop(0.75, `rgba(100, 223, 223, ${0.28 * pulse})`);
+    midGrad.addColorStop(1, 'rgba(100, 223, 223, 0)');
+    ctx.strokeStyle = midGrad;
+    ctx.lineWidth = 10;
+    ctx.beginPath();
+    ctx.moveTo(startX, startY);
+    ctx.lineTo(endX, endY);
+    ctx.stroke();
+
+    // Razor-sharp inner beam core
     const coreGrad = ctx.createLinearGradient(startX, startY, endX, endY);
-    coreGrad.addColorStop(0, `rgba(224, 255, 250, ${0.95 * pulse})`);
-    coreGrad.addColorStop(0.8, `rgba(128, 255, 219, ${0.5 * pulse})`);
+    coreGrad.addColorStop(0, `rgba(235, 255, 252, ${0.98 * pulse})`);
+    coreGrad.addColorStop(0.85, `rgba(128, 255, 219, ${0.55 * pulse})`);
     coreGrad.addColorStop(1, 'rgba(128, 255, 219, 0)');
-
     ctx.strokeStyle = coreGrad;
-    ctx.lineWidth = 4;
+    ctx.lineWidth = 3;
     ctx.beginPath();
     ctx.moveTo(startX, startY);
     ctx.lineTo(endX, endY);
     ctx.stroke();
+
+    // Traveling light motes along the focused beam
+    for (let i = 0; i < 5; i++) {
+      const t = ((time * 0.45 + i * 0.2) % 1);
+      const mx = startX + (endX - startX) * t;
+      const my = startY + (endY - startY) * t;
+      ctx.fillStyle = `rgba(235, 255, 252, ${(1 - t) * 0.85})`;
+      ctx.beginPath();
+      ctx.arc(mx, my, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
 
     ctx.restore();
   }
 
   draw(ctx, time) {
-    const glow = this.isHighlighted ? 24 : 14 + Math.sin(time * 3) * 4;
+    const glow = this.isHighlighted ? 26 : 16 + Math.sin(time * 3) * 4;
     ctx.save();
     ctx.translate(this.x, this.y);
-    ctx.rotate(this.angle);
 
-    if (this.isHighlighted) {
-      ctx.strokeStyle = 'rgba(128, 255, 219, 0.55)';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.arc(0, 0, this.radius + 4, 0, Math.PI * 2);
-      ctx.stroke();
-    }
+    // Outer adjustable calibration ring
+    ctx.strokeStyle = this.isHighlighted ? 'rgba(128, 255, 219, 0.7)' : 'rgba(100, 223, 223, 0.35)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(0, 0, this.radius, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.rotate(this.angle);
 
     // Collimator base housing
     ctx.fillStyle = '#0f3c5c';
@@ -240,24 +277,24 @@ export class Collimator extends PuzzleObject {
     ctx.fillStyle = '#184e77';
     ctx.beginPath();
     ctx.moveTo(14, -12);
-    ctx.lineTo(26, -7);
-    ctx.lineTo(26, 7);
+    ctx.lineTo(28, -6);
+    ctx.lineTo(28, 6);
     ctx.lineTo(14, 12);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
 
-    // Glowing emitter lens
+    // Glowing emitter core & aperture lens
     ctx.fillStyle = '#80ffdb';
     ctx.shadowColor = '#72efdd';
     ctx.shadowBlur = glow;
     ctx.beginPath();
-    ctx.arc(-2, 0, 7, 0, Math.PI * 2);
+    ctx.arc(-2, 0, 7.5, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.fillStyle = '#e0fffa';
     ctx.beginPath();
-    ctx.ellipse(25, 0, 3, 6, 0, 0, Math.PI * 2);
+    ctx.ellipse(27, 0, 3, 5.5, 0, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.restore();

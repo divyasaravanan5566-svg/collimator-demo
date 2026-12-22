@@ -1,5 +1,6 @@
 import { Player } from './player.js';
 import { Mirror, RotatingBlock, LightReflector, Collimator } from './puzzleObjects.js';
+import { BeamTracer } from './beamTracer.js';
 
 export class Game {
   constructor(canvas) {
@@ -18,6 +19,8 @@ export class Game {
     this.corals = this.createCoralScene();
     this.glowingObjects = this.createGlowingObjects();
     this.puzzleObjects = this.createPuzzleObjects();
+    this.beamTracer = new BeamTracer(8, 1200);
+    this.beamSegments = [];
     this.player = new Player(180, this.worldHeight * 0.55);
     this.camera = {
       x: 0,
@@ -219,6 +222,13 @@ export class Game {
       obj.update();
     }
 
+    this.beamSegments = this.beamTracer.trace(
+      this.collimator,
+      this.puzzleObjects,
+      this.worldWidth,
+      this.worldHeight
+    );
+
     for (const b of this.bubbles) {
       b.y -= b.speed;
       b.x += Math.sin(this.time * 1.5 + b.wobbleOffset) * 0.25;
@@ -271,7 +281,7 @@ export class Game {
     this.drawSeaPlants(ctx);
     this.drawCorals(ctx);
     this.drawGlowingObjects(ctx);
-    this.collimator.drawBeam(ctx, this.time);
+    this.beamTracer.draw(ctx, this.beamSegments, this.time);
     for (const obj of this.puzzleObjects) {
       obj.draw(ctx, this.time);
     }

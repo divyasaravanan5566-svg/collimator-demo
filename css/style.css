@@ -90,6 +90,11 @@ body {
   text-shadow: 0 0 10px rgba(255, 209, 102, 0.45);
 }
 
+.hud-value.status-blocked {
+  color: #ff6b9d;
+  text-shadow: 0 0 10px rgba(255, 107, 157, 0.55);
+}
+
 .game-container {
   position: relative;
   border: 1.5px solid rgba(100, 223, 223, 0.35);

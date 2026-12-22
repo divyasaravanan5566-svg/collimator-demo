@@ -317,13 +317,22 @@ export class Game {
       if (!hit) allLit = false;
     }
 
+    const blockedByBarrier = this.isBeamBlockedByBarrier();
     const hudStatus = document.getElementById('hud-status');
-    if (hudStatus && allLit && !this.levelCompleted) {
-      this.levelCompleted = true;
-      hudStatus.textContent = 'Reef Illuminated!';
-      hudStatus.classList.remove('status-active');
-      hudStatus.classList.add('status-ready');
-      window.dispatchEvent(new CustomEvent('levelComplete'));
+    if (hudStatus && !this.levelCompleted) {
+      hudStatus.classList.remove('status-ready', 'status-active', 'status-blocked');
+      if (allLit) {
+        this.levelCompleted = true;
+        hudStatus.textContent = 'Reef Illuminated!';
+        hudStatus.classList.add('status-ready');
+        window.dispatchEvent(new CustomEvent('levelComplete'));
+      } else if (blockedByBarrier) {
+        hudStatus.textContent = 'Blocked by Tide Barrier';
+        hudStatus.classList.add('status-blocked');
+      } else {
+        hudStatus.textContent = 'Aligning Beams';
+        hudStatus.classList.add('status-active');
+      }
     }
 
     for (const b of this.bubbles) {
@@ -343,6 +352,19 @@ export class Game {
       if (p.y < 0) p.y = this.worldHeight - 60;
       if (p.y > this.worldHeight - 60) p.y = 0;
     }
+  }
+
+  isBeamBlockedByBarrier() {
+    if (this.barriers.length === 0 || this.beamSegments.length === 0) return false;
+    const lastSeg = this.beamSegments[this.beamSegments.length - 1];
+    if (!lastSeg.hasHit) return false;
+
+    for (const barrier of this.barriers) {
+      if (Math.abs(lastSeg.x2 - barrier.x) < 4) {
+        return true;
+      }
+    }
+    return false;
   }
 
   updateCamera() {

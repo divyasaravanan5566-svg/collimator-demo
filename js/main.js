@@ -74,6 +74,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   window.addEventListener('levelComplete', () => {
+    if (remainingSeconds <= 0) return;
     if (timerInterval) {
       clearInterval(timerInterval);
       timerInterval = null;

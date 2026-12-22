@@ -171,6 +171,13 @@ export class Game {
     this.levelCompleted = false;
     this.transitionAlpha = 1;
 
+    if (this.player) {
+      this.player.x = 180;
+      this.player.y = this.worldHeight * 0.55;
+      this.player.vx = 0;
+      this.player.vy = 0;
+    }
+
     if (levelNumber === 1) {
       this.collimator = new Collimator(180, 320, 0);
       this.puzzleObjects = [

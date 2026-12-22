@@ -12,7 +12,10 @@ export class Game {
 
     this.bubbles = this.createBubbles(36);
     this.particles = this.createParticles(60);
+    this.rocks = this.createRocks();
+    this.seaPlants = this.createSeaPlants();
     this.corals = this.createCoralScene();
+    this.glowingObjects = this.createGlowingObjects();
     this.player = new Player(180, this.worldHeight * 0.55);
     this.camera = {
       x: 0,
@@ -74,6 +77,37 @@ export class Game {
       });
     }
     return particles;
+  }
+
+  createRocks() {
+    return [
+      { x: 110, y: this.worldHeight - 24, rx: 46, ry: 22, color: '#0b2d42' },
+      { x: 380, y: this.worldHeight - 22, rx: 62, ry: 26, color: '#092538' },
+      { x: 640, y: this.worldHeight - 20, rx: 48, ry: 20, color: '#0b2d42' },
+      { x: 830, y: this.worldHeight - 25, rx: 70, ry: 28, color: '#082032' },
+      { x: 1090, y: this.worldHeight - 22, rx: 52, ry: 24, color: '#0b2d42' }
+    ];
+  }
+
+  createSeaPlants() {
+    return [
+      { x: 45, y: this.worldHeight - 26, height: 115, blades: 3, color: '#1b998b', phase: 0.3 },
+      { x: 255, y: this.worldHeight - 28, height: 95, blades: 2, color: '#2ec4b6', phase: 1.4 },
+      { x: 465, y: this.worldHeight - 24, height: 130, blades: 3, color: '#1b998b', phase: 2.1 },
+      { x: 785, y: this.worldHeight - 26, height: 110, blades: 3, color: '#2ec4b6', phase: 0.9 },
+      { x: 965, y: this.worldHeight - 24, height: 125, blades: 2, color: '#1b998b', phase: 1.8 },
+      { x: 1170, y: this.worldHeight - 28, height: 100, blades: 3, color: '#2ec4b6', phase: 2.7 }
+    ];
+  }
+
+  createGlowingObjects() {
+    return [
+      { type: 'crystal', x: 390, y: this.worldHeight - 44, size: 16, color: '#80ffdb', phase: 0.4 },
+      { type: 'pearl', x: 645, y: this.worldHeight - 36, size: 9, color: '#ffd166', phase: 1.6 },
+      { type: 'crystal', x: 840, y: this.worldHeight - 48, size: 18, color: '#ff7eb6', phase: 2.2 },
+      { type: 'orb', x: 510, y: 260, size: 12, color: '#72efdd', phase: 0.7 },
+      { type: 'orb', x: 940, y: 310, size: 14, color: '#c77dff', phase: 1.9 }
+    ];
   }
 
   createCoralScene() {
@@ -152,7 +186,10 @@ export class Game {
     ctx.translate(-Math.round(this.camera.x), -Math.round(this.camera.y));
     this.drawParticles(ctx);
     this.drawSeabed(ctx);
+    this.drawRocks(ctx);
+    this.drawSeaPlants(ctx);
     this.drawCorals(ctx);
+    this.drawGlowingObjects(ctx);
     this.player.draw(ctx, this.time);
     this.drawBubbles(ctx);
     ctx.restore();
@@ -232,6 +269,81 @@ export class Game {
     ctx.closePath();
     ctx.fill();
     ctx.restore();
+  }
+
+  drawRocks(ctx) {
+    ctx.save();
+    for (const rock of this.rocks) {
+      ctx.fillStyle = rock.color;
+      ctx.beginPath();
+      ctx.ellipse(rock.x, rock.y, rock.rx, rock.ry, 0, Math.PI, 0);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.strokeStyle = 'rgba(114, 239, 221, 0.14)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.ellipse(rock.x, rock.y, rock.rx * 0.88, rock.ry * 0.85, 0, Math.PI * 1.15, Math.PI * 1.85);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  drawSeaPlants(ctx) {
+    ctx.save();
+    ctx.lineCap = 'round';
+    for (const plant of this.seaPlants) {
+      for (let i = 0; i < plant.blades; i++) {
+        const offsetX = (i - (plant.blades - 1) / 2) * 12;
+        const h = plant.height * (1 - i * 0.12);
+        const sway = Math.sin(this.time * 1.4 + plant.phase + i * 0.6) * 16;
+
+        ctx.strokeStyle = plant.color;
+        ctx.lineWidth = 6 - i * 0.8;
+        ctx.beginPath();
+        ctx.moveTo(plant.x + offsetX, plant.y);
+        ctx.quadraticCurveTo(
+          plant.x + offsetX + sway * 0.5,
+          plant.y - h * 0.5,
+          plant.x + offsetX + sway,
+          plant.y - h
+        );
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+
+  drawGlowingObjects(ctx) {
+    for (const obj of this.glowingObjects) {
+      const pulse = 0.7 + 0.3 * Math.sin(this.time * 2.4 + obj.phase);
+      ctx.save();
+      ctx.shadowColor = obj.color;
+      ctx.shadowBlur = 16 * pulse;
+      ctx.fillStyle = obj.color;
+
+      if (obj.type === 'crystal') {
+        ctx.translate(obj.x, obj.y);
+        ctx.beginPath();
+        ctx.moveTo(0, -obj.size);
+        ctx.lineTo(obj.size * 0.55, 0);
+        ctx.lineTo(0, obj.size * 0.45);
+        ctx.lineTo(-obj.size * 0.55, 0);
+        ctx.closePath();
+        ctx.fill();
+      } else if (obj.type === 'pearl') {
+        ctx.beginPath();
+        ctx.arc(obj.x, obj.y, obj.size, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (obj.type === 'orb') {
+        const floatY = obj.y + Math.sin(this.time * 1.5 + obj.phase) * 10;
+        ctx.globalAlpha = 0.85 * pulse;
+        ctx.beginPath();
+        ctx.arc(obj.x, floatY, obj.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
   }
 
   drawCorals(ctx) {

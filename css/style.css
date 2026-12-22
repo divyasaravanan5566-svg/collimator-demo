@@ -144,11 +144,15 @@ body {
   display: block;
   max-width: 95vw;
   height: auto;
+  position: relative;
+  z-index: 1;
 }
 
 .menu-overlay {
   position: absolute;
   inset: 0;
+  z-index: 10;
+  pointer-events: auto;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -163,6 +167,8 @@ body {
 }
 
 .menu-panel {
+  position: relative;
+  z-index: 11;
   width: 340px;
   max-width: 90vw;
   padding: 2rem 2.25rem;

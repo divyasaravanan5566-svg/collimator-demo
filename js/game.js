@@ -18,10 +18,9 @@ export class Game {
     this.seaPlants = this.createSeaPlants();
     this.corals = this.createCoralScene();
     this.glowingObjects = this.createGlowingObjects();
-    this.puzzleObjects = this.createPuzzleObjects();
-    this.targets = this.createTargets();
-    this.barriers = this.createBarriers();
-    this.crystal = new CrystalPayload(270, 470);
+    this.currentLevel = 1;
+    this.levelCompleted = false;
+    this.loadLevel(1);
     this.beamTracer = new BeamTracer(8, 1200);
     this.beamSegments = [];
     this.player = new Player(180, this.worldHeight * 0.55);
@@ -163,22 +162,34 @@ export class Game {
     ];
   }
 
-  createBarriers() {
-    return [];
-  }
+  loadLevel(levelNumber) {
+    this.currentLevel = levelNumber;
+    this.levelCompleted = false;
 
-  createTargets() {
-    return [
-      new TargetAperture(460, 500)
-    ];
-  }
-
-  createPuzzleObjects() {
-    this.collimator = new Collimator(180, 320, 0);
-    return [
-      this.collimator,
-      new Mirror(460, 320, 0)
-    ];
+    if (levelNumber === 1) {
+      this.collimator = new Collimator(180, 320, 0);
+      this.puzzleObjects = [
+        this.collimator,
+        new Mirror(460, 320, 0)
+      ];
+      this.barriers = [];
+      this.targets = [new TargetAperture(460, 500)];
+      this.crystal = new CrystalPayload(270, 470);
+    } else {
+      this.collimator = new Collimator(160, 280, 0);
+      this.puzzleObjects = [
+        this.collimator,
+        new Mirror(500, 280, 0),
+        new RotatingBlock(500, 480, -Math.PI / 2),
+        new Mirror(860, 480, 0)
+      ];
+      this.barriers = [
+        new TideBarrier(340, 280, 140, 0.85, 0),
+        new TideBarrier(680, 480, 130, 0.7, 1.8)
+      ];
+      this.targets = [new TargetAperture(860, 240)];
+      this.crystal = new CrystalPayload(240, 480);
+    }
   }
 
   handleCrystalInteraction() {

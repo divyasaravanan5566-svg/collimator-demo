@@ -9,7 +9,10 @@ document.addEventListener('DOMContentLoaded', () => {
   const instructionsModal = document.getElementById('instructions-modal');
   const creditsModal = document.getElementById('credits-modal');
   const levelCompleteModal = document.getElementById('level-complete-modal');
+  const completeSubtitle = document.getElementById('complete-subtitle');
   const completeTime = document.getElementById('complete-time');
+  const btnNextLevel = document.getElementById('btn-next-level');
+  const hudLevel = document.getElementById('hud-level');
   const hudTimer = document.getElementById('hud-timer');
   const hudStatus = document.getElementById('hud-status');
 
@@ -44,8 +47,23 @@ document.addEventListener('DOMContentLoaded', () => {
       clearInterval(timerInterval);
       timerInterval = null;
     }
+    const levelName = game.currentLevel === 1 ? 'Sunlit Shallows' : 'Deep Reef';
+    completeSubtitle.textContent = `${levelName} Illuminated`;
     completeTime.textContent = `Time: ${formatTime(elapsedSeconds)}`;
+    btnNextLevel.style.display = game.currentLevel === 1 ? 'block' : 'none';
     levelCompleteModal.classList.remove('hidden');
+  });
+
+  btnNextLevel.addEventListener('click', () => {
+    levelCompleteModal.classList.add('hidden');
+    game.loadLevel(2);
+    hudLevel.textContent = '2 · Deep Reef';
+    elapsedSeconds = 0;
+    hudTimer.textContent = '00:00';
+    hudStatus.textContent = 'Aligning Beams';
+    hudStatus.classList.remove('status-ready');
+    hudStatus.classList.add('status-active');
+    startTimer();
   });
 
   document.getElementById('btn-replay').addEventListener('click', () => {

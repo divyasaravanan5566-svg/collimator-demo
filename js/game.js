@@ -1,3 +1,5 @@
+import { Player } from './player.js';
+
 export class Game {
   constructor(canvas) {
     this.canvas = canvas;
@@ -9,6 +11,7 @@ export class Game {
     this.bubbles = this.createBubbles(28);
     this.particles = this.createParticles(45);
     this.corals = this.createCoralScene();
+    this.player = new Player(140, this.height * 0.52);
   }
 
   init() {
@@ -66,6 +69,8 @@ export class Game {
   }
 
   update() {
+    this.player.update(this.time);
+
     for (const b of this.bubbles) {
       b.y -= b.speed;
       b.x += Math.sin(this.time * 1.5 + b.wobbleOffset) * 0.25;
@@ -94,6 +99,7 @@ export class Game {
     this.drawParticles(ctx);
     this.drawSeabed(ctx);
     this.drawCorals(ctx);
+    this.player.draw(ctx, this.time);
     this.drawBubbles(ctx);
   }
 

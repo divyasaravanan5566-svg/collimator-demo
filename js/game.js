@@ -1,5 +1,5 @@
 import { Player } from './player.js';
-import { Mirror, RotatingBlock, LightReflector, Collimator, TargetAperture } from './puzzleObjects.js';
+import { Mirror, RotatingBlock, LightReflector, Collimator, TargetAperture, TideBarrier } from './puzzleObjects.js';
 import { BeamTracer } from './beamTracer.js';
 
 export class Game {
@@ -20,6 +20,7 @@ export class Game {
     this.glowingObjects = this.createGlowingObjects();
     this.puzzleObjects = this.createPuzzleObjects();
     this.targets = this.createTargets();
+    this.barriers = this.createBarriers();
     this.beamTracer = new BeamTracer(8, 1200);
     this.beamSegments = [];
     this.player = new Player(180, this.worldHeight * 0.55);
@@ -157,6 +158,13 @@ export class Game {
     ];
   }
 
+  createBarriers() {
+    return [
+      new TideBarrier(440, 360, 140, 0.85, 0),
+      new TideBarrier(830, 320, 130, 0.7, 1.8)
+    ];
+  }
+
   createTargets() {
     return [
       new TargetAperture(740, 480),
@@ -230,11 +238,16 @@ export class Game {
       obj.update();
     }
 
+    for (const barrier of this.barriers) {
+      barrier.update(this.time);
+    }
+
     this.beamSegments = this.beamTracer.trace(
       this.collimator,
       this.puzzleObjects,
       this.worldWidth,
-      this.worldHeight
+      this.worldHeight,
+      this.barriers
     );
 
     let allLit = this.targets.length > 0;
@@ -304,6 +317,9 @@ export class Game {
     this.drawCorals(ctx);
     this.drawGlowingObjects(ctx);
     this.beamTracer.draw(ctx, this.beamSegments, this.time);
+    for (const barrier of this.barriers) {
+      barrier.draw(ctx, this.time);
+    }
     for (const target of this.targets) {
       target.draw(ctx, this.time);
     }

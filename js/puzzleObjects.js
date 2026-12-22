@@ -359,3 +359,75 @@ export class TargetAperture {
     ctx.restore();
   }
 }
+
+export class TideBarrier {
+  constructor(x, y, height = 140, speed = 0.9, phase = 0) {
+    this.x = x;
+    this.y = y;
+    this.height = height;
+    this.width = 16;
+    this.speed = speed;
+    this.phase = phase;
+    this.openAmount = 0; // 0 = closed, 1 = open
+  }
+
+  update(time) {
+    // Smoothly oscillate between closed (0) and open (1)
+    this.openAmount = 0.5 + 0.5 * Math.sin(time * this.speed + this.phase);
+  }
+
+  getBlockingSegments() {
+    // When openAmount >= 0.85, the gap is wide enough for the beam to pass
+    const halfH = this.height / 2;
+    const gap = this.openAmount * (halfH - 8);
+    if (gap >= halfH - 10) return [];
+
+    return [
+      { x1: this.x, y1: this.y - halfH, x2: this.x, y2: this.y - gap },
+      { x1: this.x, y1: this.y + gap, x2: this.x, y2: this.y + halfH }
+    ];
+  }
+
+  draw(ctx, time) {
+    const halfH = this.height / 2;
+    const gap = this.openAmount * (halfH - 8);
+    const bladeLen = halfH - gap;
+    const pulse = 0.75 + 0.25 * Math.sin(time * 4 + this.phase);
+
+    ctx.save();
+    ctx.translate(this.x, this.y);
+
+    // Top & bottom anchor pylons
+    ctx.fillStyle = '#0f3c5c';
+    ctx.strokeStyle = '#48bfe3';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(-12, -halfH - 10, 24, 14, 4);
+    ctx.roundRect(-12, halfH - 4, 24, 14, 4);
+    ctx.fill();
+    ctx.stroke();
+
+    // Top and bottom sliding tide blades
+    if (bladeLen > 2) {
+      ctx.fillStyle = 'rgba(24, 78, 119, 0.9)';
+      ctx.strokeStyle = '#ff7eb6';
+      ctx.shadowColor = '#ff477e';
+      ctx.shadowBlur = 10 * pulse;
+      ctx.lineWidth = 2;
+
+      // Top blade
+      ctx.beginPath();
+      ctx.roundRect(-this.width / 2, -halfH, this.width, bladeLen, 4);
+      ctx.fill();
+      ctx.stroke();
+
+      // Bottom blade
+      ctx.beginPath();
+      ctx.roundRect(-this.width / 2, gap, this.width, bladeLen, 4);
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    ctx.restore();
+  }
+}

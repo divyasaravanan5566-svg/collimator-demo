@@ -6,7 +6,7 @@ export class BeamTracer {
     this.maxDistance = maxDistance;
   }
 
-  trace(collimator, puzzleObjects, worldWidth, worldHeight) {
+  trace(collimator, puzzleObjects, worldWidth, worldHeight, barriers = []) {
     const segments = [];
     let ox = collimator.x + Math.cos(collimator.angle) * 28;
     let oy = collimator.y + Math.sin(collimator.angle) * 28;
@@ -24,6 +24,19 @@ export class BeamTracer {
       const boundT = this.intersectWorldBounds(ox, oy, dx, dy, worldWidth, worldHeight);
       if (boundT !== null && boundT < closestT) {
         closestT = boundT;
+      }
+
+      // Check intersection with tide barriers (opaque blockers)
+      for (const barrier of barriers) {
+        for (const seg of barrier.getBlockingSegments()) {
+          const hit = this.intersectSegment(ox, oy, dx, dy, seg.x1, seg.y1, seg.x2, seg.y2);
+          if (hit && hit.t < closestT) {
+            closestT = hit.t;
+            hitPoint = { x: hit.x, y: hit.y };
+            hitObj = barrier;
+            nextDir = null;
+          }
+        }
       }
 
       // Check intersection with puzzle objects
@@ -119,6 +132,23 @@ export class BeamTracer {
       };
     }
 
+    return null;
+  }
+
+  intersectSegment(ox, oy, dx, dy, x1, y1, x2, y2) {
+    const sx = x2 - x1;
+    const sy = y2 - y1;
+    const denom = dx * sy - dy * sx;
+    if (Math.abs(denom) < 1e-6) return null;
+
+    const qpx = x1 - ox;
+    const qpy = y1 - oy;
+    const t = (qpx * sy - qpy * sx) / denom;
+    const u = (qpx * dy - qpy * dx) / denom;
+
+    if (t > 1 && u >= 0 && u <= 1) {
+      return { t, x: ox + dx * t, y: oy + dy * t };
+    }
     return null;
   }
 

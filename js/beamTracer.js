@@ -148,6 +148,26 @@ export class BeamTracer {
     return minT === Infinity ? null : Math.max(0, minT);
   }
 
+  isTargetHit(segments, target) {
+    const rSq = target.radius * target.radius;
+    for (const seg of segments) {
+      const vx = seg.x2 - seg.x1;
+      const vy = seg.y2 - seg.y1;
+      const wx = target.x - seg.x1;
+      const wy = target.y - seg.y1;
+      const lenSq = vx * vx + vy * vy;
+      const t = lenSq > 0 ? Math.max(0, Math.min(1, (wx * vx + wy * vy) / lenSq)) : 0;
+      const closestX = seg.x1 + t * vx;
+      const closestY = seg.y1 + t * vy;
+      const dx = target.x - closestX;
+      const dy = target.y - closestY;
+      if (dx * dx + dy * dy <= rSq) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   draw(ctx, segments, time) {
     const pulse = 0.85 + 0.15 * Math.sin(time * 5);
 

@@ -300,3 +300,62 @@ export class Collimator extends PuzzleObject {
     ctx.restore();
   }
 }
+
+export class TargetAperture {
+  constructor(x, y) {
+    this.x = x;
+    this.y = y;
+    this.radius = 22;
+    this.isLit = false;
+    this.activation = 0; // 0 to 1 smooth transition
+  }
+
+  update(isLit) {
+    this.isLit = isLit;
+    const target = isLit ? 1 : 0;
+    this.activation += (target - this.activation) * 0.12;
+  }
+
+  draw(ctx, time) {
+    const pulse = 0.8 + 0.2 * Math.sin(time * 3.5);
+    const activeGlow = 12 + this.activation * 22;
+
+    ctx.save();
+    ctx.translate(this.x, this.y);
+
+    // Expanding success ripple when lit
+    if (this.activation > 0.05) {
+      const ripple = (time * 0.8) % 1;
+      ctx.strokeStyle = `rgba(128, 255, 219, ${(1 - ripple) * 0.65 * this.activation})`;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(0, 0, this.radius + ripple * 28, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    // Outer aperture ring
+    ctx.strokeStyle = this.isLit ? '#80ffdb' : '#48bfe3';
+    ctx.shadowColor = this.isLit ? '#72efdd' : '#48bfe3';
+    ctx.shadowBlur = activeGlow * pulse;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(0, 0, this.radius, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Inner aperture petals
+    ctx.fillStyle = this.isLit
+      ? `rgba(128, 255, 219, ${0.35 + 0.35 * this.activation})`
+      : 'rgba(15, 60, 92, 0.75)';
+    ctx.beginPath();
+    ctx.arc(0, 0, this.radius - 5, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Glowing center crystal
+    ctx.fillStyle = this.isLit ? '#ffffff' : '#64dfdf';
+    ctx.beginPath();
+    ctx.arc(0, 0, 6 + this.activation * 4, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+  }
+}

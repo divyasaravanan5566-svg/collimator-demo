@@ -1,5 +1,5 @@
 import { Player } from './player.js';
-import { Mirror, RotatingBlock, LightReflector, Collimator } from './puzzleObjects.js';
+import { Mirror, RotatingBlock, LightReflector, Collimator, TargetAperture } from './puzzleObjects.js';
 import { BeamTracer } from './beamTracer.js';
 
 export class Game {
@@ -19,6 +19,7 @@ export class Game {
     this.corals = this.createCoralScene();
     this.glowingObjects = this.createGlowingObjects();
     this.puzzleObjects = this.createPuzzleObjects();
+    this.targets = this.createTargets();
     this.beamTracer = new BeamTracer(8, 1200);
     this.beamSegments = [];
     this.player = new Player(180, this.worldHeight * 0.55);
@@ -156,6 +157,13 @@ export class Game {
     ];
   }
 
+  createTargets() {
+    return [
+      new TargetAperture(740, 480),
+      new TargetAperture(1040, 260)
+    ];
+  }
+
   createPuzzleObjects() {
     this.collimator = new Collimator(160, 360, 0);
     return [
@@ -229,6 +237,20 @@ export class Game {
       this.worldHeight
     );
 
+    let allLit = this.targets.length > 0;
+    for (const target of this.targets) {
+      const hit = this.beamTracer.isTargetHit(this.beamSegments, target);
+      target.update(hit);
+      if (!hit) allLit = false;
+    }
+
+    const hudStatus = document.getElementById('hud-status');
+    if (hudStatus && allLit) {
+      hudStatus.textContent = 'Reef Illuminated!';
+      hudStatus.classList.remove('status-active');
+      hudStatus.classList.add('status-ready');
+    }
+
     for (const b of this.bubbles) {
       b.y -= b.speed;
       b.x += Math.sin(this.time * 1.5 + b.wobbleOffset) * 0.25;
@@ -282,6 +304,9 @@ export class Game {
     this.drawCorals(ctx);
     this.drawGlowingObjects(ctx);
     this.beamTracer.draw(ctx, this.beamSegments, this.time);
+    for (const target of this.targets) {
+      target.draw(ctx, this.time);
+    }
     for (const obj of this.puzzleObjects) {
       obj.draw(ctx, this.time);
     }

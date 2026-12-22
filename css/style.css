@@ -142,6 +142,8 @@ body {
 
 #game-canvas {
   display: block;
+  max-width: 95vw;
+  height: auto;
 }
 
 .menu-overlay {

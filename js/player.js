@@ -2,14 +2,68 @@ export class Player {
   constructor(x, y) {
     this.x = x;
     this.y = y;
-    this.baseY = y;
+    this.vx = 0;
+    this.vy = 0;
+    this.speed = 3.6;
+    this.accel = 0.18;
+    this.friction = 0.86;
     this.scale = 1;
     this.facing = 1; // 1 = right, -1 = left
+    this.bobOffset = 0;
   }
 
-  update(time) {
-    // Gentle underwater hover/bobbing motion
-    this.y = this.baseY + Math.sin(time * 2.2) * 7;
+  update(time, keys, bounds) {
+    let inputX = 0;
+    let inputY = 0;
+
+    if (keys.has('ArrowLeft') || keys.has('KeyA')) inputX -= 1;
+    if (keys.has('ArrowRight') || keys.has('KeyD')) inputX += 1;
+    if (keys.has('ArrowUp') || keys.has('KeyW')) inputY -= 1;
+    if (keys.has('ArrowDown') || keys.has('KeyS')) inputY += 1;
+
+    // Normalize diagonal movement
+    if (inputX !== 0 && inputY !== 0) {
+      const inv = 1 / Math.SQRT2;
+      inputX *= inv;
+      inputY *= inv;
+    }
+
+    if (inputX !== 0) {
+      this.facing = inputX > 0 ? 1 : -1;
+    }
+
+    this.vx += inputX * this.speed * this.accel;
+    this.vy += inputY * this.speed * this.accel;
+
+    this.vx *= this.friction;
+    this.vy *= this.friction;
+
+    this.x += this.vx;
+    this.y += this.vy;
+
+    // Keep player inside canvas bounds
+    const marginX = 28;
+    const minY = 46;
+    const maxY = bounds.height - 52;
+
+    if (this.x < marginX) {
+      this.x = marginX;
+      this.vx = 0;
+    } else if (this.x > bounds.width - marginX) {
+      this.x = bounds.width - marginX;
+      this.vx = 0;
+    }
+
+    if (this.y < minY) {
+      this.y = minY;
+      this.vy = 0;
+    } else if (this.y > maxY) {
+      this.y = maxY;
+      this.vy = 0;
+    }
+
+    // Gentle underwater hover/bobbing offset
+    this.bobOffset = Math.sin(time * 2.2) * 5;
   }
 
   draw(ctx, time) {
@@ -18,7 +72,7 @@ export class Player {
     const glowPulse = 12 + Math.sin(time * 3) * 4;
 
     ctx.save();
-    ctx.translate(this.x, this.y);
+    ctx.translate(this.x, this.y + this.bobOffset);
     ctx.scale(this.facing * this.scale, this.scale);
 
     // Subtle bioluminescent aura around diver

@@ -12,6 +12,25 @@ export class Game {
     this.particles = this.createParticles(45);
     this.corals = this.createCoralScene();
     this.player = new Player(140, this.height * 0.52);
+    this.keys = new Set();
+    this.bindInput();
+  }
+
+  bindInput() {
+    window.addEventListener('keydown', (e) => {
+      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyW', 'KeyA', 'KeyS', 'KeyD'].includes(e.code)) {
+        e.preventDefault();
+        this.keys.add(e.code);
+      }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      this.keys.delete(e.code);
+    });
+
+    window.addEventListener('blur', () => {
+      this.keys.clear();
+    });
   }
 
   init() {
@@ -69,7 +88,10 @@ export class Game {
   }
 
   update() {
-    this.player.update(this.time);
+    this.player.update(this.time, this.keys, {
+      width: this.width,
+      height: this.height
+    });
 
     for (const b of this.bubbles) {
       b.y -= b.speed;

@@ -6,12 +6,19 @@ export class Game {
     this.ctx = canvas.getContext('2d');
     this.width = canvas.width;
     this.height = canvas.height;
+    this.worldWidth = 1200;
+    this.worldHeight = 800;
     this.time = 0;
 
-    this.bubbles = this.createBubbles(28);
-    this.particles = this.createParticles(45);
+    this.bubbles = this.createBubbles(36);
+    this.particles = this.createParticles(60);
     this.corals = this.createCoralScene();
-    this.player = new Player(140, this.height * 0.52);
+    this.player = new Player(180, this.worldHeight * 0.55);
+    this.camera = {
+      x: 0,
+      y: Math.max(0, this.player.y - this.height / 2),
+      smoothness: 0.08
+    };
     this.keys = new Set();
     this.bindInput();
   }
@@ -71,12 +78,14 @@ export class Game {
 
   createCoralScene() {
     return [
-      { type: 'branch', x: 75, y: this.height - 22, scale: 1.05, color: '#ff6b9d', glow: '#ff477e', phase: 0.2 },
-      { type: 'mound', x: 155, y: this.height - 18, scale: 0.9, color: '#ffb703', glow: '#fb8500', phase: 1.1 },
-      { type: 'fan', x: 240, y: this.height - 20, scale: 1.1, color: '#72efdd', glow: '#48bfe3', phase: 2.3 },
-      { type: 'branch', x: 560, y: this.height - 24, scale: 1.15, color: '#c77dff', glow: '#9d4edd', phase: 0.8 },
-      { type: 'mound', x: 650, y: this.height - 16, scale: 1.0, color: '#ff7eb6', glow: '#ff4d6d', phase: 1.9 },
-      { type: 'fan', x: 730, y: this.height - 22, scale: 1.0, color: '#64dfdf', glow: '#00f5d4', phase: 2.8 }
+      { type: 'branch', x: 75, y: this.worldHeight - 22, scale: 1.05, color: '#ff6b9d', glow: '#ff477e', phase: 0.2 },
+      { type: 'mound', x: 185, y: this.worldHeight - 18, scale: 0.9, color: '#ffb703', glow: '#fb8500', phase: 1.1 },
+      { type: 'fan', x: 310, y: this.worldHeight - 20, scale: 1.1, color: '#72efdd', glow: '#48bfe3', phase: 2.3 },
+      { type: 'branch', x: 560, y: this.worldHeight - 24, scale: 1.15, color: '#c77dff', glow: '#9d4edd', phase: 0.8 },
+      { type: 'mound', x: 720, y: this.worldHeight - 16, scale: 1.0, color: '#ff7eb6', glow: '#ff4d6d', phase: 1.9 },
+      { type: 'fan', x: 890, y: this.worldHeight - 22, scale: 1.0, color: '#64dfdf', glow: '#00f5d4', phase: 2.8 },
+      { type: 'branch', x: 1050, y: this.worldHeight - 22, scale: 1.1, color: '#ff6b9d', glow: '#ff477e', phase: 1.4 },
+      { type: 'mound', x: 1140, y: this.worldHeight - 18, scale: 0.95, color: '#ffb703', glow: '#fb8500', phase: 2.5 }
     ];
   }
 
@@ -89,27 +98,47 @@ export class Game {
 
   update() {
     this.player.update(this.time, this.keys, {
-      width: this.width,
-      height: this.height
+      width: this.worldWidth,
+      height: this.worldHeight
     });
+
+    this.updateCamera();
 
     for (const b of this.bubbles) {
       b.y -= b.speed;
       b.x += Math.sin(this.time * 1.5 + b.wobbleOffset) * 0.25;
       if (b.y < -10) {
-        b.y = this.height + 10;
-        b.x = Math.random() * this.width;
+        b.y = this.worldHeight + 10;
+        b.x = Math.random() * this.worldWidth;
       }
     }
 
     for (const p of this.particles) {
       p.x += p.vx;
       p.y += p.vy;
-      if (p.x < 0) p.x = this.width;
-      if (p.x > this.width) p.x = 0;
-      if (p.y < 0) p.y = this.height - 60;
-      if (p.y > this.height - 60) p.y = 0;
+      if (p.x < 0) p.x = this.worldWidth;
+      if (p.x > this.worldWidth) p.x = 0;
+      if (p.y < 0) p.y = this.worldHeight - 60;
+      if (p.y > this.worldHeight - 60) p.y = 0;
     }
+  }
+
+  updateCamera() {
+    const targetX = this.player.x - this.width / 2;
+    const targetY = this.player.y - this.height / 2;
+
+    const maxCamX = Math.max(0, this.worldWidth - this.width);
+    const maxCamY = Math.max(0, this.worldHeight - this.height);
+
+    const clampedTargetX = Math.max(0, Math.min(maxCamX, targetX));
+    const clampedTargetY = Math.max(0, Math.min(maxCamY, targetY));
+
+    this.camera.x += (clampedTargetX - this.camera.x) * this.camera.smoothness;
+    this.camera.y += (clampedTargetY - this.camera.y) * this.camera.smoothness;
+
+    // Snap sub-pixel jitter when very close to target
+    if (Math.abs(clampedTargetX - this.camera.x) < 0.05) this.camera.x = clampedTargetX;
+    if (Math.abs(clampedTargetY - this.camera.y) < 0.05) this.camera.y = clampedTargetY;
   }
 
   render() {
@@ -118,11 +147,15 @@ export class Game {
 
     this.drawOceanBackground(ctx);
     this.drawLightRays(ctx);
+
+    ctx.save();
+    ctx.translate(-Math.round(this.camera.x), -Math.round(this.camera.y));
     this.drawParticles(ctx);
     this.drawSeabed(ctx);
     this.drawCorals(ctx);
     this.player.draw(ctx, this.time);
     this.drawBubbles(ctx);
+    ctx.restore();
   }
 
   drawOceanBackground(ctx) {
@@ -177,25 +210,25 @@ export class Game {
     // Distant reef silhouette
     ctx.fillStyle = '#031524';
     ctx.beginPath();
-    ctx.moveTo(0, this.height);
-    ctx.lineTo(0, this.height - 68);
-    ctx.quadraticCurveTo(180, this.height - 95, 360, this.height - 58);
-    ctx.quadraticCurveTo(560, this.height - 30, 800, this.height - 72);
-    ctx.lineTo(this.width, this.height);
+    ctx.moveTo(0, this.worldHeight);
+    ctx.lineTo(0, this.worldHeight - 68);
+    ctx.quadraticCurveTo(280, this.worldHeight - 95, 560, this.worldHeight - 58);
+    ctx.quadraticCurveTo(880, this.worldHeight - 30, this.worldWidth, this.worldHeight - 72);
+    ctx.lineTo(this.worldWidth, this.worldHeight);
     ctx.closePath();
     ctx.fill();
 
     // Foreground sandy floor
-    const sandGrad = ctx.createLinearGradient(0, this.height - 50, 0, this.height);
+    const sandGrad = ctx.createLinearGradient(0, this.worldHeight - 50, 0, this.worldHeight);
     sandGrad.addColorStop(0, '#072a40');
     sandGrad.addColorStop(1, '#02101c');
     ctx.fillStyle = sandGrad;
     ctx.beginPath();
-    ctx.moveTo(0, this.height);
-    ctx.lineTo(0, this.height - 34);
-    ctx.quadraticCurveTo(220, this.height - 52, 430, this.height - 28);
-    ctx.quadraticCurveTo(640, this.height - 10, 800, this.height - 36);
-    ctx.lineTo(this.width, this.height);
+    ctx.moveTo(0, this.worldHeight);
+    ctx.lineTo(0, this.worldHeight - 34);
+    ctx.quadraticCurveTo(320, this.worldHeight - 52, 630, this.worldHeight - 28);
+    ctx.quadraticCurveTo(940, this.worldHeight - 10, this.worldWidth, this.worldHeight - 36);
+    ctx.lineTo(this.worldWidth, this.worldHeight);
     ctx.closePath();
     ctx.fill();
     ctx.restore();

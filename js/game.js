@@ -1,5 +1,5 @@
 import { Player } from './player.js';
-import { Mirror, RotatingBlock, LightReflector, Collimator, TargetAperture, TideBarrier } from './puzzleObjects.js';
+import { Mirror, RotatingBlock, LightReflector, Collimator, TargetAperture, TideBarrier, CrystalPayload } from './puzzleObjects.js';
 import { BeamTracer } from './beamTracer.js';
 
 export class Game {
@@ -21,6 +21,7 @@ export class Game {
     this.puzzleObjects = this.createPuzzleObjects();
     this.targets = this.createTargets();
     this.barriers = this.createBarriers();
+    this.crystal = new CrystalPayload(270, 470);
     this.beamTracer = new BeamTracer(8, 1200);
     this.beamSegments = [];
     this.player = new Player(180, this.worldHeight * 0.55);
@@ -44,6 +45,10 @@ export class Game {
       if (e.code === 'KeyE' || e.code === 'Space') {
         e.preventDefault();
         this.rotateNearestPuzzleObject();
+      }
+      if (e.code === 'KeyF') {
+        e.preventDefault();
+        this.handleCrystalInteraction();
       }
     });
 
@@ -183,6 +188,18 @@ export class Game {
     ];
   }
 
+  handleCrystalInteraction() {
+    if (this.crystal.isCarried) {
+      this.crystal.toggleCarry();
+      return;
+    }
+    const dx = this.crystal.x - this.player.x;
+    const dy = this.crystal.y - this.player.y;
+    if (dx * dx + dy * dy < 85 * 85) {
+      this.crystal.toggleCarry();
+    }
+  }
+
   rotateNearestPuzzleObject() {
     let nearest = null;
     let minDistSq = 95 * 95;
@@ -241,6 +258,8 @@ export class Game {
     for (const barrier of this.barriers) {
       barrier.update(this.time);
     }
+
+    this.crystal.update(this.time, this.player);
 
     this.beamSegments = this.beamTracer.trace(
       this.collimator,
@@ -327,6 +346,7 @@ export class Game {
       obj.draw(ctx, this.time);
     }
     this.player.draw(ctx, this.time);
+    this.crystal.draw(ctx, this.time);
     this.drawBubbles(ctx);
     ctx.restore();
   }

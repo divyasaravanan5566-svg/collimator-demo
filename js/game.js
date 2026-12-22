@@ -241,10 +241,51 @@ export class Game {
     requestAnimationFrame((t) => this.animate(t));
   }
 
+  getSolidColliders() {
+    const colliders = [];
+
+    for (const rock of this.rocks) {
+      colliders.push({
+        type: 'circle',
+        x: rock.x,
+        y: rock.y - rock.ry * 0.25,
+        r: Math.min(rock.rx, rock.ry) * 0.9
+      });
+    }
+
+    for (const obj of this.puzzleObjects) {
+      colliders.push({
+        type: 'circle',
+        x: obj.x,
+        y: obj.y,
+        r: 22
+      });
+    }
+
+    for (const barrier of this.barriers) {
+      for (const seg of barrier.getBlockingSegments()) {
+        colliders.push({
+          type: 'rect',
+          x: barrier.x - barrier.width / 2,
+          y: seg.y1,
+          w: barrier.width,
+          h: seg.y2 - seg.y1
+        });
+      }
+    }
+
+    return colliders;
+  }
+
   update() {
+    for (const barrier of this.barriers) {
+      barrier.update(this.time);
+    }
+
     this.player.update(this.time, this.keys, {
       width: this.worldWidth,
-      height: this.worldHeight
+      height: this.worldHeight,
+      colliders: this.getSolidColliders()
     });
 
     this.updateCamera();
@@ -257,10 +298,6 @@ export class Game {
       const dy = obj.y - this.player.y;
       obj.isHighlighted = dx * dx + dy * dy < 95 * 95;
       obj.update();
-    }
-
-    for (const barrier of this.barriers) {
-      barrier.update(this.time);
     }
 
     this.crystal.update(this.time, this.player);

@@ -41,6 +41,11 @@ export class Player {
     this.x += this.vx;
     this.y += this.vy;
 
+    // Resolve collisions with solid objects
+    if (bounds.colliders) {
+      this.resolveCollisions(bounds.colliders);
+    }
+
     // Keep player inside canvas bounds
     const marginX = 28;
     const minY = 46;
@@ -64,6 +69,56 @@ export class Player {
 
     // Gentle underwater hover/bobbing offset
     this.bobOffset = Math.sin(time * 2.2) * 5;
+  }
+
+  resolveCollisions(colliders) {
+    const playerRadius = 18;
+
+    for (const col of colliders) {
+      if (col.type === 'circle') {
+        const dx = this.x - col.x;
+        const dy = this.y - col.y;
+        const minDist = playerRadius + col.r;
+        const distSq = dx * dx + dy * dy;
+
+        if (distSq < minDist * minDist && distSq > 1e-6) {
+          const dist = Math.sqrt(distSq);
+          const overlap = minDist - dist;
+          const nx = dx / dist;
+          const ny = dy / dist;
+          this.x += nx * overlap;
+          this.y += ny * overlap;
+
+          // Dampen velocity into the obstacle
+          const dot = this.vx * nx + this.vy * ny;
+          if (dot < 0) {
+            this.vx -= dot * nx;
+            this.vy -= dot * ny;
+          }
+        }
+      } else if (col.type === 'rect') {
+        const closestX = Math.max(col.x, Math.min(this.x, col.x + col.w));
+        const closestY = Math.max(col.y, Math.min(this.y, col.y + col.h));
+        const dx = this.x - closestX;
+        const dy = this.y - closestY;
+        const distSq = dx * dx + dy * dy;
+
+        if (distSq < playerRadius * playerRadius && distSq > 1e-6) {
+          const dist = Math.sqrt(distSq);
+          const overlap = playerRadius - dist;
+          const nx = dx / dist;
+          const ny = dy / dist;
+          this.x += nx * overlap;
+          this.y += ny * overlap;
+
+          const dot = this.vx * nx + this.vy * ny;
+          if (dot < 0) {
+            this.vx -= dot * nx;
+            this.vy -= dot * ny;
+          }
+        }
+      }
+    }
   }
 
   draw(ctx, time) {

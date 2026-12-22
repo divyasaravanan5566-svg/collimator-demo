@@ -164,6 +164,7 @@ body {
 
 .menu-panel {
   width: 340px;
+  max-width: 90vw;
   padding: 2rem 2.25rem;
   border-radius: 18px;
   background: linear-gradient(160deg, rgba(10, 48, 72, 0.85), rgba(4, 21, 36, 0.92));
@@ -179,6 +180,7 @@ body {
 
 .info-panel {
   width: 400px;
+  max-width: 90vw;
 }
 
 .menu-title {

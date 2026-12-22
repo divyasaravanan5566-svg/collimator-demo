@@ -56,8 +56,10 @@ export class Game {
 
     this.canvas.addEventListener('mousedown', (e) => {
       const rect = this.canvas.getBoundingClientRect();
-      const wx = (e.clientX - rect.left) + this.camera.x;
-      const wy = (e.clientY - rect.top) + this.camera.y;
+      const scaleX = this.canvas.width / rect.width;
+      const scaleY = this.canvas.height / rect.height;
+      const wx = (e.clientX - rect.left) * scaleX + this.camera.x;
+      const wy = (e.clientY - rect.top) * scaleY + this.camera.y;
 
       if (this.collimator.containsPoint(wx, wy)) {
         this.isAimingCollimator = true;
@@ -67,8 +69,10 @@ export class Game {
     window.addEventListener('mousemove', (e) => {
       if (!this.isAimingCollimator) return;
       const rect = this.canvas.getBoundingClientRect();
-      const wx = (e.clientX - rect.left) + this.camera.x;
-      const wy = (e.clientY - rect.top) + this.camera.y;
+      const scaleX = this.canvas.width / rect.width;
+      const scaleY = this.canvas.height / rect.height;
+      const wx = (e.clientX - rect.left) * scaleX + this.camera.x;
+      const wy = (e.clientY - rect.top) * scaleY + this.camera.y;
       this.collimator.aimAt(wx, wy);
     });
 
@@ -78,8 +82,10 @@ export class Game {
 
     this.canvas.addEventListener('click', (e) => {
       const rect = this.canvas.getBoundingClientRect();
-      const wx = (e.clientX - rect.left) + this.camera.x;
-      const wy = (e.clientY - rect.top) + this.camera.y;
+      const scaleX = this.canvas.width / rect.width;
+      const scaleY = this.canvas.height / rect.height;
+      const wx = (e.clientX - rect.left) * scaleX + this.camera.x;
+      const wy = (e.clientY - rect.top) * scaleY + this.camera.y;
 
       for (const obj of this.puzzleObjects) {
         if (obj !== this.collimator && obj.containsPoint(wx, wy)) {

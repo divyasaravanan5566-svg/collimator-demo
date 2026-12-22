@@ -112,6 +112,7 @@ export class CrystalPayload {
 
     ctx.save();
     ctx.translate(this.x, this.y + floatY);
+    ctx.rotate(Math.sin(time * 1.6) * 0.12);
     ctx.scale(this.scale, this.scale);
 
     if (this.isHighlighted && !this.isCarried) {
@@ -236,6 +237,7 @@ export class CrystalPayload {
 
     ctx.save();
     ctx.translate(this.x, this.y + floatY);
+    ctx.rotate(Math.sin(time * 1.6) * 0.12);
     ctx.scale(this.scale, this.scale);
 
     if (this.isHighlighted && !this.isCarried) {
@@ -358,6 +360,7 @@ export class CrystalPayload {
 
     ctx.save();
     ctx.translate(this.x, this.y + floatY);
+    ctx.rotate(Math.sin(time * 1.6) * 0.12);
     ctx.scale(this.scale, this.scale);
 
     if (this.isHighlighted && !this.isCarried) {
@@ -573,6 +576,7 @@ export class CrystalPayload {
 
     ctx.save();
     ctx.translate(this.x, this.y + floatY);
+    ctx.rotate(Math.sin(time * 1.6) * 0.12);
     ctx.scale(this.scale, this.scale);
 
     if (this.isHighlighted && !this.isCarried) {
@@ -710,6 +714,7 @@ export class CrystalPayload {
 
     ctx.save();
     ctx.translate(this.x, this.y + floatY);
+    ctx.rotate(Math.sin(time * 1.6) * 0.12);
     ctx.scale(this.scale, this.scale);
 
     if (this.isHighlighted && !this.isCarried) {
@@ -860,6 +865,7 @@ export class CrystalPayload {
 
     ctx.save();
     ctx.translate(this.x, this.y + floatY);
+    ctx.rotate(Math.sin(time * 1.6) * 0.12);
     ctx.scale(this.scale, this.scale);
 
     if (this.isHighlighted && !this.isCarried) {

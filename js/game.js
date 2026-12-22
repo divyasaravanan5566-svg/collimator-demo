@@ -21,6 +21,7 @@ export class Game {
     this.glowingObjects = this.createGlowingObjects();
     this.currentLevel = 1;
     this.levelCompleted = false;
+    this.transitionAlpha = 0;
     this.sound = new SoundManager();
     this.loadLevel(1);
     this.beamTracer = new BeamTracer(8, 1200);
@@ -168,6 +169,7 @@ export class Game {
   loadLevel(levelNumber) {
     this.currentLevel = levelNumber;
     this.levelCompleted = false;
+    this.transitionAlpha = 1;
 
     if (levelNumber === 1) {
       this.collimator = new Collimator(180, 320, 0);
@@ -378,6 +380,10 @@ export class Game {
       if (p.y < 0) p.y = this.worldHeight - 60;
       if (p.y > this.worldHeight - 60) p.y = 0;
     }
+
+    if (this.transitionAlpha > 0) {
+      this.transitionAlpha = Math.max(0, this.transitionAlpha - 0.03);
+    }
   }
 
   isBeamBlockedByBarrier() {
@@ -440,6 +446,11 @@ export class Game {
     this.crystal.draw(ctx, this.time);
     this.drawBubbles(ctx);
     ctx.restore();
+
+    if (this.transitionAlpha > 0) {
+      ctx.fillStyle = `rgba(2, 13, 23, ${this.transitionAlpha})`;
+      ctx.fillRect(0, 0, this.width, this.height);
+    }
   }
 
   drawOceanBackground(ctx) {
@@ -596,8 +607,10 @@ export class Game {
   drawCorals(ctx) {
     for (const coral of this.corals) {
       const glowPulse = 14 + Math.sin(this.time * 1.8 + coral.phase) * 6;
+      const sway = Math.sin(this.time * 1.1 + coral.phase) * 0.04;
       ctx.save();
       ctx.translate(coral.x, coral.y);
+      ctx.rotate(sway);
       ctx.scale(coral.scale, coral.scale);
       ctx.shadowColor = coral.glow;
       ctx.shadowBlur = glowPulse;

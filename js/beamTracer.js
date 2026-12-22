@@ -230,6 +230,17 @@ export class BeamTracer {
       ctx.lineTo(seg.x2, seg.y2);
       ctx.stroke();
 
+      // Traveling light motes along the beam
+      for (let i = 0; i < 3; i++) {
+        const t = (time * 0.55 + i * 0.33) % 1;
+        const mx = seg.x1 + (seg.x2 - seg.x1) * t;
+        const my = seg.y1 + (seg.y2 - seg.y1) * t;
+        ctx.fillStyle = 'rgba(235, 255, 252, 0.85)';
+        ctx.beginPath();
+        ctx.arc(mx, my, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
       // Glowing impact flare at reflection/hit points
       if (seg.hasHit) {
         ctx.fillStyle = '#e0fffa';

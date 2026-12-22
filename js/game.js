@@ -1,4 +1,5 @@
 import { Player } from './player.js';
+import { Mirror, RotatingBlock, LightReflector } from './puzzleObjects.js';
 
 export class Game {
   constructor(canvas) {
@@ -16,6 +17,7 @@ export class Game {
     this.seaPlants = this.createSeaPlants();
     this.corals = this.createCoralScene();
     this.glowingObjects = this.createGlowingObjects();
+    this.puzzleObjects = this.createPuzzleObjects();
     this.player = new Player(180, this.worldHeight * 0.55);
     this.camera = {
       x: 0,
@@ -31,6 +33,23 @@ export class Game {
       if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyW', 'KeyA', 'KeyS', 'KeyD'].includes(e.code)) {
         e.preventDefault();
         this.keys.add(e.code);
+      }
+      if (e.code === 'KeyE' || e.code === 'Space') {
+        e.preventDefault();
+        this.rotateNearestPuzzleObject();
+      }
+    });
+
+    this.canvas.addEventListener('click', (e) => {
+      const rect = this.canvas.getBoundingClientRect();
+      const wx = (e.clientX - rect.left) + this.camera.x;
+      const wy = (e.clientY - rect.top) + this.camera.y;
+
+      for (const obj of this.puzzleObjects) {
+        if (obj.containsPoint(wx, wy)) {
+          obj.rotate();
+          break;
+        }
       }
     });
 
@@ -110,6 +129,32 @@ export class Game {
     ];
   }
 
+  createPuzzleObjects() {
+    return [
+      new Mirror(340, 360, Math.PI / 4),
+      new RotatingBlock(540, 420, 0),
+      new LightReflector(740, 320, Math.PI / 6),
+      new Mirror(920, 460, -Math.PI / 4)
+    ];
+  }
+
+  rotateNearestPuzzleObject() {
+    let nearest = null;
+    let minDistSq = 95 * 95;
+    for (const obj of this.puzzleObjects) {
+      const dx = obj.x - this.player.x;
+      const dy = obj.y - this.player.y;
+      const distSq = dx * dx + dy * dy;
+      if (distSq < minDistSq) {
+        minDistSq = distSq;
+        nearest = obj;
+      }
+    }
+    if (nearest) {
+      nearest.rotate();
+    }
+  }
+
   createCoralScene() {
     return [
       { type: 'branch', x: 75, y: this.worldHeight - 22, scale: 1.05, color: '#ff6b9d', glow: '#ff477e', phase: 0.2 },
@@ -137,6 +182,13 @@ export class Game {
     });
 
     this.updateCamera();
+
+    for (const obj of this.puzzleObjects) {
+      const dx = obj.x - this.player.x;
+      const dy = obj.y - this.player.y;
+      obj.isHighlighted = dx * dx + dy * dy < 95 * 95;
+      obj.update();
+    }
 
     for (const b of this.bubbles) {
       b.y -= b.speed;
@@ -190,6 +242,9 @@ export class Game {
     this.drawSeaPlants(ctx);
     this.drawCorals(ctx);
     this.drawGlowingObjects(ctx);
+    for (const obj of this.puzzleObjects) {
+      obj.draw(ctx, this.time);
+    }
     this.player.draw(ctx, this.time);
     this.drawBubbles(ctx);
     ctx.restore();

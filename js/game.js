@@ -1,5 +1,5 @@
 import { Player } from './player.js';
-import { Mirror, RotatingBlock, LightReflector } from './puzzleObjects.js';
+import { Mirror, RotatingBlock, LightReflector, Collimator } from './puzzleObjects.js';
 
 export class Game {
   constructor(canvas) {
@@ -130,7 +130,9 @@ export class Game {
   }
 
   createPuzzleObjects() {
+    this.collimator = new Collimator(160, 360, 0);
     return [
+      this.collimator,
       new Mirror(340, 360, Math.PI / 4),
       new RotatingBlock(540, 420, 0),
       new LightReflector(740, 320, Math.PI / 6),
@@ -242,6 +244,7 @@ export class Game {
     this.drawSeaPlants(ctx);
     this.drawCorals(ctx);
     this.drawGlowingObjects(ctx);
+    this.collimator.drawBeam(ctx, this.time);
     for (const obj of this.puzzleObjects) {
       obj.draw(ctx, this.time);
     }

@@ -163,3 +163,103 @@ export class LightReflector extends PuzzleObject {
     ctx.restore();
   }
 }
+
+export class Collimator extends PuzzleObject {
+  constructor(x, y, angle = 0) {
+    super(x, y, angle);
+    this.radius = 32;
+    this.beamLength = 900;
+  }
+
+  drawBeam(ctx, time) {
+    const dirX = Math.cos(this.angle);
+    const dirY = Math.sin(this.angle);
+    const startX = this.x + dirX * 26;
+    const startY = this.y + dirY * 26;
+    const endX = startX + dirX * this.beamLength;
+    const endY = startY + dirY * this.beamLength;
+
+    const pulse = 0.85 + 0.15 * Math.sin(time * 5);
+
+    ctx.save();
+    ctx.lineCap = 'round';
+
+    // Outer bioluminescent glow
+    const grad = ctx.createLinearGradient(startX, startY, endX, endY);
+    grad.addColorStop(0, `rgba(114, 239, 221, ${0.55 * pulse})`);
+    grad.addColorStop(0.7, `rgba(72, 191, 227, ${0.25 * pulse})`);
+    grad.addColorStop(1, 'rgba(72, 191, 227, 0)');
+
+    ctx.strokeStyle = grad;
+    ctx.lineWidth = 14;
+    ctx.beginPath();
+    ctx.moveTo(startX, startY);
+    ctx.lineTo(endX, endY);
+    ctx.stroke();
+
+    // Focused inner beam core
+    const coreGrad = ctx.createLinearGradient(startX, startY, endX, endY);
+    coreGrad.addColorStop(0, `rgba(224, 255, 250, ${0.95 * pulse})`);
+    coreGrad.addColorStop(0.8, `rgba(128, 255, 219, ${0.5 * pulse})`);
+    coreGrad.addColorStop(1, 'rgba(128, 255, 219, 0)');
+
+    ctx.strokeStyle = coreGrad;
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(startX, startY);
+    ctx.lineTo(endX, endY);
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  draw(ctx, time) {
+    const glow = this.isHighlighted ? 24 : 14 + Math.sin(time * 3) * 4;
+    ctx.save();
+    ctx.translate(this.x, this.y);
+    ctx.rotate(this.angle);
+
+    if (this.isHighlighted) {
+      ctx.strokeStyle = 'rgba(128, 255, 219, 0.55)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, 0, this.radius + 4, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    // Collimator base housing
+    ctx.fillStyle = '#0f3c5c';
+    ctx.strokeStyle = '#64dfdf';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(-22, -16, 36, 32, 8);
+    ctx.fill();
+    ctx.stroke();
+
+    // Focusing nozzle
+    ctx.fillStyle = '#184e77';
+    ctx.beginPath();
+    ctx.moveTo(14, -12);
+    ctx.lineTo(26, -7);
+    ctx.lineTo(26, 7);
+    ctx.lineTo(14, 12);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Glowing emitter lens
+    ctx.fillStyle = '#80ffdb';
+    ctx.shadowColor = '#72efdd';
+    ctx.shadowBlur = glow;
+    ctx.beginPath();
+    ctx.arc(-2, 0, 7, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#e0fffa';
+    ctx.beginPath();
+    ctx.ellipse(25, 0, 3, 6, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+  }
+}

@@ -1,11 +1,15 @@
 import { Game } from './game.js';
+import { ProgressManager } from './progress.js';
 
 document.addEventListener('DOMContentLoaded', () => {
   const canvas = document.getElementById('game-canvas');
   const game = new Game(canvas);
+  const progress = new ProgressManager();
   game.init();
 
   const mainMenu = document.getElementById('main-menu');
+  const progressModal = document.getElementById('progress-modal');
+  const progressContent = document.getElementById('progress-content');
   const instructionsModal = document.getElementById('instructions-modal');
   const creditsModal = document.getElementById('credits-modal');
   const levelCompleteModal = document.getElementById('level-complete-modal');
@@ -74,6 +78,8 @@ document.addEventListener('DOMContentLoaded', () => {
       clearInterval(timerInterval);
       timerInterval = null;
     }
+    const elapsed = 90 - remainingSeconds;
+    progress.recordLevelComplete(game.currentLevel, elapsed);
     const levelName = game.currentLevel === 1 ? 'Sunlit Shallows' : 'Deep Reef';
     completeSubtitle.textContent = `${levelName} Illuminated`;
     completeTime.textContent = `Time Remaining: ${formatTime(remainingSeconds)}`;
@@ -96,6 +102,23 @@ document.addEventListener('DOMContentLoaded', () => {
 
   document.getElementById('btn-replay').addEventListener('click', () => {
     window.location.reload();
+  });
+
+  document.getElementById('btn-progress').addEventListener('click', () => {
+    const summary = progress.getSummary();
+    const levelsText = summary.completedLevels.length
+      ? summary.completedLevels.map((lvl) => `Level ${lvl} (Best: ${formatTime(summary.bestTimes[lvl] ?? 0)})`).join('<br>')
+      : 'No levels completed yet.';
+    const achievementsText = summary.achievements.length
+      ? summary.achievements.join(', ')
+      : 'None unlocked yet.';
+
+    progressContent.innerHTML = `
+      <strong>Completed Levels</strong><br>${levelsText}<br><br>
+      <strong>Achievements</strong><br>${achievementsText}
+    `;
+    mainMenu.classList.add('hidden');
+    progressModal.classList.remove('hidden');
   });
 
   document.getElementById('btn-instructions').addEventListener('click', () => {

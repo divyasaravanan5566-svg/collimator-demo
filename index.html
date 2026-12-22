@@ -46,6 +46,7 @@
           <p class="menu-subtitle">Align the reef's bioluminescent beams</p>
           <div class="menu-buttons">
             <button id="btn-play" class="menu-btn primary">Play</button>
+            <button id="btn-progress" class="menu-btn">Progress</button>
             <button id="btn-instructions" class="menu-btn">Instructions</button>
             <button id="btn-credits" class="menu-btn">Credits</button>
           </div>
@@ -72,6 +73,14 @@
             Built with HTML5 Canvas, CSS3 &amp; JavaScript
           </p>
           <button class="menu-btn back-btn" data-close="credits-modal">Back</button>
+        </div>
+      </div>
+
+      <div id="progress-modal" class="menu-overlay hidden">
+        <div class="menu-panel info-panel">
+          <h2 class="menu-title">Player Progress</h2>
+          <div id="progress-content" class="info-text"></div>
+          <button class="menu-btn back-btn" data-close="progress-modal">Back</button>
         </div>
       </div>
 

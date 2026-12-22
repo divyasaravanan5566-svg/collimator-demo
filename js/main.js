@@ -17,7 +17,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const hudStatus = document.getElementById('hud-status');
 
   let timerInterval = null;
-  let elapsedSeconds = 0;
+  let remainingSeconds = 90;
 
   function formatTime(totalSeconds) {
     const mins = String(Math.floor(totalSeconds / 60)).padStart(2, '0');
@@ -28,8 +28,21 @@ document.addEventListener('DOMContentLoaded', () => {
   function startTimer() {
     if (!timerInterval) {
       timerInterval = setInterval(() => {
-        elapsedSeconds += 1;
-        hudTimer.textContent = formatTime(elapsedSeconds);
+        if (remainingSeconds > 0) {
+          remainingSeconds -= 1;
+          hudTimer.textContent = formatTime(remainingSeconds);
+          if (remainingSeconds <= 15) {
+            hudTimer.classList.add('status-blocked');
+          } else {
+            hudTimer.classList.remove('status-blocked');
+          }
+        } else {
+          clearInterval(timerInterval);
+          timerInterval = null;
+          hudStatus.textContent = "Time's Up!";
+          hudStatus.classList.remove('status-active', 'status-ready');
+          hudStatus.classList.add('status-blocked');
+        }
       }, 1000);
     }
   }
@@ -49,7 +62,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     const levelName = game.currentLevel === 1 ? 'Sunlit Shallows' : 'Deep Reef';
     completeSubtitle.textContent = `${levelName} Illuminated`;
-    completeTime.textContent = `Time: ${formatTime(elapsedSeconds)}`;
+    completeTime.textContent = `Time Remaining: ${formatTime(remainingSeconds)}`;
     btnNextLevel.style.display = game.currentLevel === 1 ? 'block' : 'none';
     levelCompleteModal.classList.remove('hidden');
   });
@@ -58,8 +71,9 @@ document.addEventListener('DOMContentLoaded', () => {
     levelCompleteModal.classList.add('hidden');
     game.loadLevel(2);
     hudLevel.textContent = '2 · Deep Reef';
-    elapsedSeconds = 0;
-    hudTimer.textContent = '00:00';
+    remainingSeconds = 90;
+    hudTimer.textContent = formatTime(remainingSeconds);
+    hudTimer.classList.remove('status-blocked');
     hudStatus.textContent = 'Aligning Beams';
     hudStatus.classList.remove('status-ready');
     hudStatus.classList.add('status-active');

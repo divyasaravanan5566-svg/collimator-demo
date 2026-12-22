@@ -310,11 +310,22 @@ export class Game {
       this.barriers
     );
 
-    let allLit = this.targets.length > 0;
+    let litCount = 0;
     for (const target of this.targets) {
       const hit = this.beamTracer.isTargetHit(this.beamSegments, target);
       target.update(hit);
-      if (!hit) allLit = false;
+      if (hit) litCount += 1;
+    }
+    const allLit = this.targets.length > 0 && litCount === this.targets.length;
+
+    const hudTargets = document.getElementById('hud-targets');
+    if (hudTargets) {
+      hudTargets.textContent = `${litCount} / ${this.targets.length}`;
+    }
+
+    const hudCrystal = document.getElementById('hud-crystal');
+    if (hudCrystal && this.crystal) {
+      hudCrystal.textContent = this.crystal.isCarried ? 'Carrying' : 'Available';
     }
 
     const blockedByBarrier = this.isBeamBlockedByBarrier();

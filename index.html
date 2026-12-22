@@ -13,6 +13,41 @@
     </header>
     <main class="game-container">
       <canvas id="game-canvas" width="800" height="600"></canvas>
+
+      <div id="main-menu" class="menu-overlay">
+        <div class="menu-panel">
+          <h2 class="menu-title">Coral Collimator</h2>
+          <p class="menu-subtitle">Align the reef's bioluminescent beams</p>
+          <div class="menu-buttons">
+            <button id="btn-play" class="menu-btn primary">Play</button>
+            <button id="btn-instructions" class="menu-btn">Instructions</button>
+            <button id="btn-credits" class="menu-btn">Credits</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="instructions-modal" class="menu-overlay hidden">
+        <div class="menu-panel info-panel">
+          <h2 class="menu-title">Instructions</h2>
+          <p class="info-text">
+            Rotate and position the coral mirrors to guide the glowing light beams
+            through the reef and illuminate every target crystal.
+          </p>
+          <button class="menu-btn back-btn" data-close="instructions-modal">Back</button>
+        </div>
+      </div>
+
+      <div id="credits-modal" class="menu-overlay hidden">
+        <div class="menu-panel info-panel">
+          <h2 class="menu-title">Credits</h2>
+          <p class="info-text">
+            Coral Collimator<br>
+            A 2D Underwater Light-Beam Puzzle Game<br>
+            Built with HTML5 Canvas, CSS3 &amp; JavaScript
+          </p>
+          <button class="menu-btn back-btn" data-close="credits-modal">Back</button>
+        </div>
+      </div>
     </main>
   </div>
 

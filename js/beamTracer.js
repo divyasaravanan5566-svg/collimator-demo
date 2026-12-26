@@ -230,6 +230,19 @@ export class BeamTracer {
       ctx.lineTo(seg.x2, seg.y2);
       ctx.stroke();
 
+      // Parallel collimated outer rays
+      const len = Math.hypot(seg.x2 - seg.x1, seg.y2 - seg.y1) || 1;
+      const nx = -(seg.y2 - seg.y1) / len * 5;
+      const ny = (seg.x2 - seg.x1) / len * 5;
+      ctx.strokeStyle = `rgba(128, 255, 219, ${0.55 * pulse})`;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(seg.x1 + nx, seg.y1 + ny);
+      ctx.lineTo(seg.x2 + nx, seg.y2 + ny);
+      ctx.moveTo(seg.x1 - nx, seg.y1 - ny);
+      ctx.lineTo(seg.x2 - nx, seg.y2 - ny);
+      ctx.stroke();
+
       // Traveling light motes along the beam
       for (let i = 0; i < 3; i++) {
         const t = (time * 0.55 + i * 0.33) % 1;

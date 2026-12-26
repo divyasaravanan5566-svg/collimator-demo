@@ -1,5 +1,5 @@
 import { Player } from './player.js';
-import { Mirror, RotatingBlock, LightReflector, Collimator, TargetAperture, TideBarrier, CrystalPayload } from './puzzleObjects.js';
+import { Mirror, RotatingBlock, LightReflector, Collimator, TargetAperture, TideBarrier, CrystalPayload, TiltingBeam } from './puzzleObjects.js';
 import { BeamTracer } from './beamTracer.js';
 import { SoundManager } from './audio.js';
 
@@ -183,6 +183,8 @@ export class Game {
       this.player.vx = 0;
       this.player.vy = 0;
     }
+
+    this.tiltingBeam = new TiltingBeam(270, 495, 140);
 
     if (levelNumber === 1) {
       this.collimator = new Collimator(180, 320, 0);
@@ -372,6 +374,15 @@ export class Game {
     }
 
     this.crystal.update(this.time, this.player);
+    if (this.tiltingBeam) {
+      this.tiltingBeam.update(this.time, this.player, this.crystal);
+      if (!this.crystal.isCarried && Math.abs(this.crystal.x - this.tiltingBeam.x) < this.tiltingBeam.length / 2 && Math.abs(this.crystal.y - this.tiltingBeam.y) < 40) {
+        this.crystal.onBeam = true;
+        this.crystal.y = this.tiltingBeam.y - 20 + Math.sin(this.tiltingBeam.tiltAngle) * (this.crystal.x - this.tiltingBeam.x);
+      } else {
+        this.crystal.onBeam = false;
+      }
+    }
 
     this.beamSegments = this.beamTracer.trace(
       this.collimator,
@@ -492,6 +503,9 @@ export class Game {
     this.drawCorals(ctx);
     this.drawGlowingObjects(ctx);
     this.beamTracer.draw(ctx, this.beamSegments, this.time);
+    if (this.tiltingBeam) {
+      this.tiltingBeam.draw(ctx, this.time);
+    }
     for (const barrier of this.barriers) {
       barrier.draw(ctx, this.time);
     }

@@ -74,6 +74,80 @@ export class Mirror extends PuzzleObject {
   }
 }
 
+export class TiltingBeam {
+  constructor(x, y, length = 150) {
+    this.x = x;
+    this.y = y;
+    this.length = length;
+    this.tiltAngle = 0;
+    this.angularVelocity = 0;
+    this.maxTilt = 0.45;
+  }
+
+  update(time, player, crystal) {
+    // Subtle ocean current torque
+    let torque = Math.sin(time * 0.9) * 0.0008;
+
+    // Player weight shifts beam when hovering near it
+    const dxP = player.x - this.x;
+    const dyP = player.y - this.y;
+    if (Math.abs(dxP) < this.length / 2 && Math.abs(dyP) < 42) {
+      torque += (dxP / (this.length / 2)) * 0.0022;
+    }
+
+    // Crystal weight when resting on the beam
+    if (crystal && !crystal.isCarried && crystal.onBeam) {
+      const dxC = crystal.x - this.x;
+      torque += (dxC / (this.length / 2)) * 0.0018;
+    }
+
+    // Spring restoring force toward level
+    torque -= this.tiltAngle * 0.015;
+
+    this.angularVelocity = (this.angularVelocity + torque) * 0.92;
+    this.tiltAngle = Math.max(-this.maxTilt, Math.min(this.maxTilt, this.tiltAngle + this.angularVelocity));
+  }
+
+  isBalanced() {
+    return Math.abs(this.tiltAngle) < 0.35;
+  }
+
+  draw(ctx, time) {
+    const half = this.length / 2;
+    const pulse = 0.8 + 0.2 * Math.sin(time * 3);
+
+    ctx.save();
+    ctx.translate(this.x, this.y);
+
+    // Fulcrum coral base
+    ctx.fillStyle = '#0f3c5c';
+    ctx.strokeStyle = '#48bfe3';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-14, 18);
+    ctx.lineTo(0, 0);
+    ctx.lineTo(14, 18);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Tilting shelf beam
+    ctx.rotate(this.tiltAngle);
+    ctx.fillStyle = '#184e77';
+    ctx.strokeStyle = this.isBalanced() ? '#72efdd' : '#ff6b9d';
+    ctx.shadowColor = this.isBalanced() ? '#72efdd' : '#ff477e';
+    ctx.shadowBlur = 10 * pulse;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(-half, -6, this.length, 12, 5);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.restore();
+  }
+}
+
+
 
 export class RotatingBlock extends PuzzleObject {
   constructor(x, y, angle = 0) {
@@ -121,6 +195,80 @@ export class RotatingBlock extends PuzzleObject {
   }
 }
 
+export class TiltingBeam {
+  constructor(x, y, length = 150) {
+    this.x = x;
+    this.y = y;
+    this.length = length;
+    this.tiltAngle = 0;
+    this.angularVelocity = 0;
+    this.maxTilt = 0.45;
+  }
+
+  update(time, player, crystal) {
+    // Subtle ocean current torque
+    let torque = Math.sin(time * 0.9) * 0.0008;
+
+    // Player weight shifts beam when hovering near it
+    const dxP = player.x - this.x;
+    const dyP = player.y - this.y;
+    if (Math.abs(dxP) < this.length / 2 && Math.abs(dyP) < 42) {
+      torque += (dxP / (this.length / 2)) * 0.0022;
+    }
+
+    // Crystal weight when resting on the beam
+    if (crystal && !crystal.isCarried && crystal.onBeam) {
+      const dxC = crystal.x - this.x;
+      torque += (dxC / (this.length / 2)) * 0.0018;
+    }
+
+    // Spring restoring force toward level
+    torque -= this.tiltAngle * 0.015;
+
+    this.angularVelocity = (this.angularVelocity + torque) * 0.92;
+    this.tiltAngle = Math.max(-this.maxTilt, Math.min(this.maxTilt, this.tiltAngle + this.angularVelocity));
+  }
+
+  isBalanced() {
+    return Math.abs(this.tiltAngle) < 0.35;
+  }
+
+  draw(ctx, time) {
+    const half = this.length / 2;
+    const pulse = 0.8 + 0.2 * Math.sin(time * 3);
+
+    ctx.save();
+    ctx.translate(this.x, this.y);
+
+    // Fulcrum coral base
+    ctx.fillStyle = '#0f3c5c';
+    ctx.strokeStyle = '#48bfe3';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-14, 18);
+    ctx.lineTo(0, 0);
+    ctx.lineTo(14, 18);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Tilting shelf beam
+    ctx.rotate(this.tiltAngle);
+    ctx.fillStyle = '#184e77';
+    ctx.strokeStyle = this.isBalanced() ? '#72efdd' : '#ff6b9d';
+    ctx.shadowColor = this.isBalanced() ? '#72efdd' : '#ff477e';
+    ctx.shadowBlur = 10 * pulse;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(-half, -6, this.length, 12, 5);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.restore();
+  }
+}
+
+
 
 export class LightReflector extends PuzzleObject {
   constructor(x, y, angle = 0) {
@@ -165,6 +313,80 @@ export class LightReflector extends PuzzleObject {
     ctx.restore();
   }
 }
+
+export class TiltingBeam {
+  constructor(x, y, length = 150) {
+    this.x = x;
+    this.y = y;
+    this.length = length;
+    this.tiltAngle = 0;
+    this.angularVelocity = 0;
+    this.maxTilt = 0.45;
+  }
+
+  update(time, player, crystal) {
+    // Subtle ocean current torque
+    let torque = Math.sin(time * 0.9) * 0.0008;
+
+    // Player weight shifts beam when hovering near it
+    const dxP = player.x - this.x;
+    const dyP = player.y - this.y;
+    if (Math.abs(dxP) < this.length / 2 && Math.abs(dyP) < 42) {
+      torque += (dxP / (this.length / 2)) * 0.0022;
+    }
+
+    // Crystal weight when resting on the beam
+    if (crystal && !crystal.isCarried && crystal.onBeam) {
+      const dxC = crystal.x - this.x;
+      torque += (dxC / (this.length / 2)) * 0.0018;
+    }
+
+    // Spring restoring force toward level
+    torque -= this.tiltAngle * 0.015;
+
+    this.angularVelocity = (this.angularVelocity + torque) * 0.92;
+    this.tiltAngle = Math.max(-this.maxTilt, Math.min(this.maxTilt, this.tiltAngle + this.angularVelocity));
+  }
+
+  isBalanced() {
+    return Math.abs(this.tiltAngle) < 0.35;
+  }
+
+  draw(ctx, time) {
+    const half = this.length / 2;
+    const pulse = 0.8 + 0.2 * Math.sin(time * 3);
+
+    ctx.save();
+    ctx.translate(this.x, this.y);
+
+    // Fulcrum coral base
+    ctx.fillStyle = '#0f3c5c';
+    ctx.strokeStyle = '#48bfe3';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-14, 18);
+    ctx.lineTo(0, 0);
+    ctx.lineTo(14, 18);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Tilting shelf beam
+    ctx.rotate(this.tiltAngle);
+    ctx.fillStyle = '#184e77';
+    ctx.strokeStyle = this.isBalanced() ? '#72efdd' : '#ff6b9d';
+    ctx.shadowColor = this.isBalanced() ? '#72efdd' : '#ff477e';
+    ctx.shadowBlur = 10 * pulse;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(-half, -6, this.length, 12, 5);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.restore();
+  }
+}
+
 
 
 export class Collimator extends PuzzleObject {
@@ -304,6 +526,80 @@ export class Collimator extends PuzzleObject {
   }
 }
 
+export class TiltingBeam {
+  constructor(x, y, length = 150) {
+    this.x = x;
+    this.y = y;
+    this.length = length;
+    this.tiltAngle = 0;
+    this.angularVelocity = 0;
+    this.maxTilt = 0.45;
+  }
+
+  update(time, player, crystal) {
+    // Subtle ocean current torque
+    let torque = Math.sin(time * 0.9) * 0.0008;
+
+    // Player weight shifts beam when hovering near it
+    const dxP = player.x - this.x;
+    const dyP = player.y - this.y;
+    if (Math.abs(dxP) < this.length / 2 && Math.abs(dyP) < 42) {
+      torque += (dxP / (this.length / 2)) * 0.0022;
+    }
+
+    // Crystal weight when resting on the beam
+    if (crystal && !crystal.isCarried && crystal.onBeam) {
+      const dxC = crystal.x - this.x;
+      torque += (dxC / (this.length / 2)) * 0.0018;
+    }
+
+    // Spring restoring force toward level
+    torque -= this.tiltAngle * 0.015;
+
+    this.angularVelocity = (this.angularVelocity + torque) * 0.92;
+    this.tiltAngle = Math.max(-this.maxTilt, Math.min(this.maxTilt, this.tiltAngle + this.angularVelocity));
+  }
+
+  isBalanced() {
+    return Math.abs(this.tiltAngle) < 0.35;
+  }
+
+  draw(ctx, time) {
+    const half = this.length / 2;
+    const pulse = 0.8 + 0.2 * Math.sin(time * 3);
+
+    ctx.save();
+    ctx.translate(this.x, this.y);
+
+    // Fulcrum coral base
+    ctx.fillStyle = '#0f3c5c';
+    ctx.strokeStyle = '#48bfe3';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-14, 18);
+    ctx.lineTo(0, 0);
+    ctx.lineTo(14, 18);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Tilting shelf beam
+    ctx.rotate(this.tiltAngle);
+    ctx.fillStyle = '#184e77';
+    ctx.strokeStyle = this.isBalanced() ? '#72efdd' : '#ff6b9d';
+    ctx.shadowColor = this.isBalanced() ? '#72efdd' : '#ff477e';
+    ctx.shadowBlur = 10 * pulse;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(-half, -6, this.length, 12, 5);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.restore();
+  }
+}
+
+
 
 export class TargetAperture {
   constructor(x, y) {
@@ -363,6 +659,80 @@ export class TargetAperture {
     ctx.restore();
   }
 }
+
+export class TiltingBeam {
+  constructor(x, y, length = 150) {
+    this.x = x;
+    this.y = y;
+    this.length = length;
+    this.tiltAngle = 0;
+    this.angularVelocity = 0;
+    this.maxTilt = 0.45;
+  }
+
+  update(time, player, crystal) {
+    // Subtle ocean current torque
+    let torque = Math.sin(time * 0.9) * 0.0008;
+
+    // Player weight shifts beam when hovering near it
+    const dxP = player.x - this.x;
+    const dyP = player.y - this.y;
+    if (Math.abs(dxP) < this.length / 2 && Math.abs(dyP) < 42) {
+      torque += (dxP / (this.length / 2)) * 0.0022;
+    }
+
+    // Crystal weight when resting on the beam
+    if (crystal && !crystal.isCarried && crystal.onBeam) {
+      const dxC = crystal.x - this.x;
+      torque += (dxC / (this.length / 2)) * 0.0018;
+    }
+
+    // Spring restoring force toward level
+    torque -= this.tiltAngle * 0.015;
+
+    this.angularVelocity = (this.angularVelocity + torque) * 0.92;
+    this.tiltAngle = Math.max(-this.maxTilt, Math.min(this.maxTilt, this.tiltAngle + this.angularVelocity));
+  }
+
+  isBalanced() {
+    return Math.abs(this.tiltAngle) < 0.35;
+  }
+
+  draw(ctx, time) {
+    const half = this.length / 2;
+    const pulse = 0.8 + 0.2 * Math.sin(time * 3);
+
+    ctx.save();
+    ctx.translate(this.x, this.y);
+
+    // Fulcrum coral base
+    ctx.fillStyle = '#0f3c5c';
+    ctx.strokeStyle = '#48bfe3';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-14, 18);
+    ctx.lineTo(0, 0);
+    ctx.lineTo(14, 18);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Tilting shelf beam
+    ctx.rotate(this.tiltAngle);
+    ctx.fillStyle = '#184e77';
+    ctx.strokeStyle = this.isBalanced() ? '#72efdd' : '#ff6b9d';
+    ctx.shadowColor = this.isBalanced() ? '#72efdd' : '#ff477e';
+    ctx.shadowBlur = 10 * pulse;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(-half, -6, this.length, 12, 5);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.restore();
+  }
+}
+
 
 
 export class TideBarrier {
@@ -436,6 +806,80 @@ export class TideBarrier {
     ctx.restore();
   }
 }
+
+export class TiltingBeam {
+  constructor(x, y, length = 150) {
+    this.x = x;
+    this.y = y;
+    this.length = length;
+    this.tiltAngle = 0;
+    this.angularVelocity = 0;
+    this.maxTilt = 0.45;
+  }
+
+  update(time, player, crystal) {
+    // Subtle ocean current torque
+    let torque = Math.sin(time * 0.9) * 0.0008;
+
+    // Player weight shifts beam when hovering near it
+    const dxP = player.x - this.x;
+    const dyP = player.y - this.y;
+    if (Math.abs(dxP) < this.length / 2 && Math.abs(dyP) < 42) {
+      torque += (dxP / (this.length / 2)) * 0.0022;
+    }
+
+    // Crystal weight when resting on the beam
+    if (crystal && !crystal.isCarried && crystal.onBeam) {
+      const dxC = crystal.x - this.x;
+      torque += (dxC / (this.length / 2)) * 0.0018;
+    }
+
+    // Spring restoring force toward level
+    torque -= this.tiltAngle * 0.015;
+
+    this.angularVelocity = (this.angularVelocity + torque) * 0.92;
+    this.tiltAngle = Math.max(-this.maxTilt, Math.min(this.maxTilt, this.tiltAngle + this.angularVelocity));
+  }
+
+  isBalanced() {
+    return Math.abs(this.tiltAngle) < 0.35;
+  }
+
+  draw(ctx, time) {
+    const half = this.length / 2;
+    const pulse = 0.8 + 0.2 * Math.sin(time * 3);
+
+    ctx.save();
+    ctx.translate(this.x, this.y);
+
+    // Fulcrum coral base
+    ctx.fillStyle = '#0f3c5c';
+    ctx.strokeStyle = '#48bfe3';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-14, 18);
+    ctx.lineTo(0, 0);
+    ctx.lineTo(14, 18);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Tilting shelf beam
+    ctx.rotate(this.tiltAngle);
+    ctx.fillStyle = '#184e77';
+    ctx.strokeStyle = this.isBalanced() ? '#72efdd' : '#ff6b9d';
+    ctx.shadowColor = this.isBalanced() ? '#72efdd' : '#ff477e';
+    ctx.shadowBlur = 10 * pulse;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(-half, -6, this.length, 12, 5);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.restore();
+  }
+}
+
 
 export class CrystalPayload {
   constructor(x, y) {
@@ -511,6 +955,152 @@ export class CrystalPayload {
     ctx.lineTo(-5, 0);
     ctx.closePath();
     ctx.fill();
+
+    ctx.restore();
+  }
+}
+
+export class TiltingBeam {
+  constructor(x, y, length = 150) {
+    this.x = x;
+    this.y = y;
+    this.length = length;
+    this.tiltAngle = 0;
+    this.angularVelocity = 0;
+    this.maxTilt = 0.45;
+  }
+
+  update(time, player, crystal) {
+    // Subtle ocean current torque
+    let torque = Math.sin(time * 0.9) * 0.0008;
+
+    // Player weight shifts beam when hovering near it
+    const dxP = player.x - this.x;
+    const dyP = player.y - this.y;
+    if (Math.abs(dxP) < this.length / 2 && Math.abs(dyP) < 42) {
+      torque += (dxP / (this.length / 2)) * 0.0022;
+    }
+
+    // Crystal weight when resting on the beam
+    if (crystal && !crystal.isCarried && crystal.onBeam) {
+      const dxC = crystal.x - this.x;
+      torque += (dxC / (this.length / 2)) * 0.0018;
+    }
+
+    // Spring restoring force toward level
+    torque -= this.tiltAngle * 0.015;
+
+    this.angularVelocity = (this.angularVelocity + torque) * 0.92;
+    this.tiltAngle = Math.max(-this.maxTilt, Math.min(this.maxTilt, this.tiltAngle + this.angularVelocity));
+  }
+
+  isBalanced() {
+    return Math.abs(this.tiltAngle) < 0.35;
+  }
+
+  draw(ctx, time) {
+    const half = this.length / 2;
+    const pulse = 0.8 + 0.2 * Math.sin(time * 3);
+
+    ctx.save();
+    ctx.translate(this.x, this.y);
+
+    // Fulcrum coral base
+    ctx.fillStyle = '#0f3c5c';
+    ctx.strokeStyle = '#48bfe3';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-14, 18);
+    ctx.lineTo(0, 0);
+    ctx.lineTo(14, 18);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Tilting shelf beam
+    ctx.rotate(this.tiltAngle);
+    ctx.fillStyle = '#184e77';
+    ctx.strokeStyle = this.isBalanced() ? '#72efdd' : '#ff6b9d';
+    ctx.shadowColor = this.isBalanced() ? '#72efdd' : '#ff477e';
+    ctx.shadowBlur = 10 * pulse;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(-half, -6, this.length, 12, 5);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.restore();
+  }
+}
+
+export class TiltingBeam {
+  constructor(x, y, length = 150) {
+    this.x = x;
+    this.y = y;
+    this.length = length;
+    this.tiltAngle = 0;
+    this.angularVelocity = 0;
+    this.maxTilt = 0.45;
+  }
+
+  update(time, player, crystal) {
+    // Subtle ocean current torque
+    let torque = Math.sin(time * 0.9) * 0.0008;
+
+    // Player weight shifts beam when hovering near it
+    const dxP = player.x - this.x;
+    const dyP = player.y - this.y;
+    if (Math.abs(dxP) < this.length / 2 && Math.abs(dyP) < 42) {
+      torque += (dxP / (this.length / 2)) * 0.0022;
+    }
+
+    // Crystal weight when resting on the beam
+    if (crystal && !crystal.isCarried && crystal.onBeam) {
+      const dxC = crystal.x - this.x;
+      torque += (dxC / (this.length / 2)) * 0.0018;
+    }
+
+    // Spring restoring force toward level
+    torque -= this.tiltAngle * 0.015;
+
+    this.angularVelocity = (this.angularVelocity + torque) * 0.92;
+    this.tiltAngle = Math.max(-this.maxTilt, Math.min(this.maxTilt, this.tiltAngle + this.angularVelocity));
+  }
+
+  isBalanced() {
+    return Math.abs(this.tiltAngle) < 0.35;
+  }
+
+  draw(ctx, time) {
+    const half = this.length / 2;
+    const pulse = 0.8 + 0.2 * Math.sin(time * 3);
+
+    ctx.save();
+    ctx.translate(this.x, this.y);
+
+    // Fulcrum coral base
+    ctx.fillStyle = '#0f3c5c';
+    ctx.strokeStyle = '#48bfe3';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-14, 18);
+    ctx.lineTo(0, 0);
+    ctx.lineTo(14, 18);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Tilting shelf beam
+    ctx.rotate(this.tiltAngle);
+    ctx.fillStyle = '#184e77';
+    ctx.strokeStyle = this.isBalanced() ? '#72efdd' : '#ff6b9d';
+    ctx.shadowColor = this.isBalanced() ? '#72efdd' : '#ff477e';
+    ctx.shadowBlur = 10 * pulse;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(-half, -6, this.length, 12, 5);
+    ctx.fill();
+    ctx.stroke();
 
     ctx.restore();
   }

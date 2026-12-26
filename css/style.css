@@ -247,3 +247,24 @@ body {
   background: linear-gradient(135deg, #ff7eb6, #ff5c8a);
   box-shadow: 0 0 26px rgba(255, 126, 182, 0.65);
 }
+
+.level-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.level-btn {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.7rem 1rem;
+  font-size: 0.95rem;
+}
+
+.level-btn.locked {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}

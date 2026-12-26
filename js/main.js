@@ -7,12 +7,23 @@ document.addEventListener('DOMContentLoaded', () => {
   const progress = new ProgressManager();
   game.init();
 
+  const LEVEL_NAMES = {
+    1: 'Sunlit Shallows',
+    2: 'Deep Reef',
+    3: 'Coral Labyrinth',
+    4: 'Abyssal Trench',
+    5: 'Bioluminescent Core'
+  };
+
   const mainMenu = document.getElementById('main-menu');
   const progressModal = document.getElementById('progress-modal');
   const progressContent = document.getElementById('progress-content');
+  const levelSelectModal = document.getElementById('level-select-modal');
+  const levelList = document.getElementById('level-list');
   const instructionsModal = document.getElementById('instructions-modal');
   const creditsModal = document.getElementById('credits-modal');
   const levelCompleteModal = document.getElementById('level-complete-modal');
+  const completeTitle = document.getElementById('complete-title');
   const completeSubtitle = document.getElementById('complete-subtitle');
   const completeTime = document.getElementById('complete-time');
   const btnNextLevel = document.getElementById('btn-next-level');
@@ -64,13 +75,45 @@ document.addEventListener('DOMContentLoaded', () => {
     game.sound.setVolume(parseFloat(e.target.value));
   });
 
-  document.getElementById('btn-play').addEventListener('click', () => {
+  function startLevel(levelNum) {
     game.sound.startMusic();
-    mainMenu.classList.add('hidden');
+    game.loadLevel(levelNum);
+    hudLevel.textContent = `${levelNum} · ${LEVEL_NAMES[levelNum]}`;
+    remainingSeconds = 90;
+    hudTimer.textContent = formatTime(remainingSeconds);
+    hudTimer.classList.remove('status-blocked');
     hudStatus.textContent = 'Aligning Beams';
     hudStatus.classList.remove('status-ready');
     hudStatus.classList.add('status-active');
     startTimer();
+  }
+
+  document.getElementById('btn-play').addEventListener('click', () => {
+    mainMenu.classList.add('hidden');
+    startLevel(1);
+  });
+
+  document.getElementById('btn-levels').addEventListener('click', () => {
+    const summary = progress.getSummary();
+    levelList.innerHTML = '';
+
+    for (let lvl = 1; lvl <= 5; lvl++) {
+      const unlocked = lvl === 1 || summary.completedLevels.includes(lvl - 1);
+      const btn = document.createElement('button');
+      btn.className = `menu-btn level-btn${unlocked ? '' : ' locked'}`;
+      btn.disabled = !unlocked;
+      btn.innerHTML = `<span>${lvl}. ${LEVEL_NAMES[lvl]}</span><span>${unlocked ? 'Play' : '🔒'}</span>`;
+      if (unlocked) {
+        btn.addEventListener('click', () => {
+          levelSelectModal.classList.add('hidden');
+          startLevel(lvl);
+        });
+      }
+      levelList.appendChild(btn);
+    }
+
+    mainMenu.classList.add('hidden');
+    levelSelectModal.classList.remove('hidden');
   });
 
   window.addEventListener('levelComplete', () => {
@@ -81,24 +124,19 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     const elapsed = 90 - remainingSeconds;
     progress.recordLevelComplete(game.currentLevel, elapsed);
-    const levelName = game.currentLevel === 1 ? 'Sunlit Shallows' : 'Deep Reef';
-    completeSubtitle.textContent = `${levelName} Illuminated`;
+    const levelName = LEVEL_NAMES[game.currentLevel] || `Level ${game.currentLevel}`;
+    const isFinal = game.currentLevel >= 5;
+    completeTitle.textContent = isFinal ? 'Final Victory!' : 'Level Complete!';
+    completeSubtitle.textContent = isFinal ? 'Ocean Restored! All 5 Levels Complete' : `${levelName} Illuminated`;
     completeTime.textContent = `Time Remaining: ${formatTime(remainingSeconds)}`;
-    btnNextLevel.style.display = game.currentLevel === 1 ? 'block' : 'none';
+    btnNextLevel.style.display = isFinal ? 'none' : 'block';
     levelCompleteModal.classList.remove('hidden');
   });
 
   btnNextLevel.addEventListener('click', () => {
     levelCompleteModal.classList.add('hidden');
-    game.loadLevel(2);
-    hudLevel.textContent = '2 · Deep Reef';
-    remainingSeconds = 90;
-    hudTimer.textContent = formatTime(remainingSeconds);
-    hudTimer.classList.remove('status-blocked');
-    hudStatus.textContent = 'Aligning Beams';
-    hudStatus.classList.remove('status-ready');
-    hudStatus.classList.add('status-active');
-    startTimer();
+    const nextLevel = Math.min(5, game.currentLevel + 1);
+    startLevel(nextLevel);
   });
 
   document.getElementById('btn-replay').addEventListener('click', () => {

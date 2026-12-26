@@ -193,7 +193,7 @@ export class Game {
       this.barriers = [];
       this.targets = [new TargetAperture(460, 500)];
       this.crystal = new CrystalPayload(270, 470);
-    } else {
+    } else if (levelNumber === 2) {
       this.collimator = new Collimator(160, 280, 0);
       this.puzzleObjects = [
         this.collimator,
@@ -207,6 +207,52 @@ export class Game {
       ];
       this.targets = [new TargetAperture(860, 240)];
       this.crystal = new CrystalPayload(240, 480);
+    } else if (levelNumber === 3) {
+      this.collimator = new Collimator(150, 220, 0);
+      this.puzzleObjects = [
+        this.collimator,
+        new Mirror(420, 220, 0),
+        new Mirror(420, 480, 0),
+        new LightReflector(700, 480, 0)
+      ];
+      this.barriers = [
+        new TideBarrier(560, 480, 120, 0.8, 0)
+      ];
+      this.targets = [new TargetAperture(920, 260)];
+      this.crystal = new CrystalPayload(280, 480);
+    } else if (levelNumber === 4) {
+      this.collimator = new Collimator(140, 520, 0);
+      this.puzzleObjects = [
+        this.collimator,
+        new Mirror(460, 520, 0),
+        new Mirror(460, 200, 0),
+        new RotatingBlock(760, 200, 0),
+        new Mirror(760, 500, 0)
+      ];
+      this.barriers = [
+        new TideBarrier(300, 520, 130, 0.95, 0.5),
+        new TideBarrier(610, 200, 120, 0.75, 2.0)
+      ];
+      this.targets = [new TargetAperture(1020, 500)];
+      this.crystal = new CrystalPayload(320, 240);
+    } else {
+      this.collimator = new Collimator(140, 360, 0);
+      this.puzzleObjects = [
+        this.collimator,
+        new Mirror(420, 360, 0),
+        new Mirror(420, 180, 0),
+        new RotatingBlock(780, 180, 0),
+        new Mirror(780, 520, 0)
+      ];
+      this.barriers = [
+        new TideBarrier(280, 360, 140, 0.9, 0),
+        new TideBarrier(600, 180, 120, 0.8, 1.5)
+      ];
+      this.targets = [
+        new TargetAperture(420, 260),
+        new TargetAperture(1040, 520)
+      ];
+      this.crystal = new CrystalPayload(580, 480);
     }
   }
 
